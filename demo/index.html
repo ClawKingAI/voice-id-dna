@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try one potter’s writing in four contexts. Review a recurring edit and see how your decision changes the next draft.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One writer, four audiences · Voice ID DNA</title>
+<style>
+:root{--ink:#10121B;--paper:#F3F1E7;--lime:#C5FF52;--iris:#AB9AFF}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.48 Arial,sans-serif}
+h1,h2,p{margin:0}
+button,summary{font:inherit;font-size:.94rem;font-weight:700;cursor:pointer;min-height:44px;
+  padding:.68rem 1rem;color:inherit;background:transparent;border:1px solid currentColor;border-radius:5px}
+button:hover,summary:hover{background:var(--iris);color:var(--ink);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--iris);outline-offset:4px}
+[hidden]{display:none!important}
+::selection{color:var(--ink);background:var(--iris)}
+header,footer,main{max-width:1220px;margin:auto;padding-inline:clamp(18px,5vw,70px)}
+header,footer,.name{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-block:20px}
+.name{font-weight:800;font-size:1.4rem;letter-spacing:-.05em}
+h1{font-size:clamp(2.6rem,6vw,5.3rem);letter-spacing:-.067em;line-height:1.04;margin:.4em 0 .25em}
+h1 i,.phrase{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.05em}
+.intro{font-size:clamp(1rem,1.4vw,1.2rem);max-width:68ch}
+.work{margin-top:clamp(20px,3.3vw,40px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);
+  border-block:2px solid var(--ink)}
+.sheet{min-width:0;padding:clamp(20px,3vw,38px) clamp(22px,3vw,40px) 32px 0}
+.audience,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.audience button{padding-inline:.8em;font-size:.9rem}
+.audience [aria-pressed=true]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.audience [aria-pressed=true]:hover{color:var(--iris)}
+.lead{font-size:.94rem;margin-top:32px;font-weight:bold}
+#draft{margin:.42em 0 .78em;font:clamp(1.48rem,2.55vw,2.24rem)/1.23 Georgia,serif;letter-spacing:-.025em;text-wrap:pretty}
+#note{padding-top:14px;border-top:1px solid #10121b55;max-width:60ch}
+#suggestion{border-top:1px solid var(--ink);padding-top:16px;margin-bottom:20px}
+#revised{font:1.34rem/1.35 Georgia,serif;margin-top:10px}
+mark{color:var(--ink);background:var(--lime);padding:2px 4px}
+aside{padding:clamp(22px,3vw,38px);background:var(--ink);color:var(--paper)}
+h2{font-size:1rem;line-height:1.5;color:var(--iris)}
+.phrase{font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.12;margin:.52em 0 .42em}
+del{text-decoration:line-through var(--iris) .065em}
+details{margin:16px 0 20px}
+summary{border-color:#f3f1e76b}
+summary:hover{border-color:var(--iris)}
+ol{padding-left:1.3rem;margin-bottom:0}
+li{padding:5px 0}
+li::marker{color:var(--iris)}
+.actions button{flex:1}
+#approve{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+#approve:hover{border-color:var(--paper);background:var(--paper)}
+#status{margin-top:17px;font-size:.94rem}
+#undo{margin-top:14px;background:var(--paper);color:var(--ink);width:100%}
+#undo:hover{background:var(--lime)}
+footer{padding-block:20px;font-size:.9rem;flex-wrap:wrap}
+@media(max-width:820px){
+  .work{display:block}.sheet{padding-right:0}#draft{font-size:clamp(1.38rem,4.7vw,1.8rem)}
+  .lead{margin-top:20px}header{padding-block:12px}.name{font-size:1.2rem}
+  h1{max-width:14ch}.sheet{padding-bottom:20px}
+}
+@media(max-width:590px){
+  .audience{display:grid;grid-template-columns:1fr 1fr}.audience button{padding-inline:5px}
+  .name{gap:8px}#reset{padding-inline:.76rem}.actions button{flex-basis:106px}
+  footer{gap:4px}h1{font-size:clamp(2.18rem,10vw,3.7rem)}
+}
+@media(max-width:335px){header{flex-wrap:wrap}.audience{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="name"><img width="44" height="44" src="../media/mark.svg" alt="">Voice ID DNA</div>
+  <button id="reset">Reset demo</button>
+</header>
+<main>
+  <h1>One writer. <i>Four audiences.</i></h1>
+  <p class="intro">A potter’s kiln is cooling. Switch readers to hear the voice change, then decide which edit belongs in future customer messages.</p>
+  <noscript>Enable JavaScript to switch readers and review this fictional example.</noscript>
+  <div class="work">
+    <section class="sheet" aria-label="Compare audiences">
+      <div class="audience" role="group" aria-label="Choose a writing context">
+        <button id="customer" aria-pressed="true">Customer message</button>
+        <button id="social" aria-pressed="false">Social post</button>
+        <button id="essay" aria-pressed="false">Essay</button>
+        <button id="executive" aria-pressed="false">Executive memo</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="lead" id="lead">Private message to a customer</p>
+        <p id="draft">We’re excited to announce your bowl is cooling in the kiln. I’ll check it when it’s cool. Please wait for a pickup email before coming by.</p>
+        <div id="suggestion" hidden>
+          <strong><mark>Opening flagged</mark> Suggested revision</strong>
+          <p id="revised"></p>
+        </div>
+        <p id="note">The customer needs one clear instruction. Keep the pickup condition intact.</p>
+      </div>
+    </section>
+    <aside aria-labelledby="review">
+      <h2 id="review">Weekly review · Customer messages</h2>
+      <p class="phrase"><del>We’re excited to announce</del></p>
+      <p>The potter cut this opening from three messages. Should it get flagged in the next one?</p>
+      <details id="source">
+        <summary>See the three edits</summary>
+        <ol>
+          <li><del>We’re excited to announce</del> Your bowls are ready.</li>
+          <li><del>We’re excited to announce</del> The glaze samples have arrived.</li>
+          <li><del>We’re excited to announce</del> We can save your seat until Friday.</li>
+        </ol>
+      </details>
+      <div class="actions" id="choices">
+        <button id="approve">Approve rule</button>
+        <button id="reject">Reject rule</button>
+      </div>
+      <p id="status" role="status">Your choice applies only to customer messages.</p>
+      <button id="undo" hidden>Undo decision</button>
+    </aside>
+  </div>
+</main>
+<footer><span>Fictional studio example</span><span>Nothing is uploaded or saved. Reload to start over.</span></footer>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const opening = 'We’re excited to announce ';
+const samples = {
+  customer: ['Private message to a customer', get('draft').textContent,
+    get('note').textContent],
+  social: ['A post for the studio’s followers',
+    'Anyone else tempted to peek? The kiln’s still cooling. Once I’ve checked the bowls, I’ll send pickup emails. Wait for yours before heading over.',
+    'A question brings the reader in. Short, conversational lines keep the practical detail easy to find.'],
+  essay: ['A passage from a studio essay',
+    'The hardest part of making a bowl is leaving it alone. Even now, while the kiln cools, I want to lift the lid. First the wait, then the slow turn of each bowl in my hands. Only then can I send the pickup email.',
+    'The writer lets us feel the wait before explaining what has to happen next.'],
+  executive: ['A decision for the studio team',
+    'Hold pickups until inspection. The kiln is cooling. I’ll check each bowl once it cools and email customers when they can collect their orders.',
+    'The decision comes first. The next sentences name who owns the check and when collection can begin.']
+};
+
+function show(key,decision) {
+  for(const name of Object.keys(samples)) get(name).setAttribute('aria-pressed',name===key);
+  const [label,text,note]=samples[key];
+  get('lead').textContent=label;
+  get('draft').textContent=text;
+  get('note').textContent=note;
+  const flagged=decision==='approved' && key==='customer' && text.startsWith(opening);
+  get('suggestion').hidden=!flagged;
+  get('revised').textContent=flagged ? text[opening.length].toUpperCase()+text.slice(opening.length+1) : '';
+}
+
+let decision='pending';
+const messages={
+  pending:'Your choice applies only to customer messages.',
+  approved:'Approved. The opening is flagged in the customer draft. Its replacement keeps the pickup instructions.',
+  rejected:'Rejected. The opening stays in the customer draft without a flag.'
+};
+function decide(next){
+  decision=next;
+  const pending=next==='pending';
+  get('choices').hidden=!pending;
+  get('undo').hidden=pending;
+  get('status').textContent=messages[next];
+  get('source').open=false;
+  show('customer',decision);
+  get(pending?'approve':'undo').focus({preventScroll:true});
+  if(next==='approved') get('suggestion').scrollIntoView({block:'nearest'});
+}
+for(const name of Object.keys(samples)) get(name).addEventListener('click',()=>show(name,decision));
+get('approve').addEventListener('click',()=>decide('approved'));
+get('reject').addEventListener('click',()=>decide('rejected'));
+get('undo').addEventListener('click',()=>decide('pending'));
+get('reset').addEventListener('click',()=>decide('pending'));
+</script>
+</body>
+</html>

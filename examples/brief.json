@@ -1,0 +1,5 @@
+{
+  "facts": "The kiln is cooling. The studio must inspect each bowl before collection. Ask the customer to wait for a pickup email. No collection date has been approved.",
+  "required": ["wait for a pickup email"],
+  "forbidden": ["excited to announce", "guaranteed"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "voice-id-dna-film",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"render": "node render.mjs", "test": "node --test test.mjs"},
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  }
+}
