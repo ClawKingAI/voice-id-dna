@@ -113,7 +113,7 @@ test('paste, file and dropped text stay editable until an explicit submit for th
   const audience = form.querySelector('#pf-register');
   audience.value = 'essay';
   audience.change();
-  assert.equal(form.querySelector('button[type=submit]').textContent, 'Build profile');
+  assert.equal(form.querySelector('button[type=submit]').textContent, 'Build profile for Essays');
   assert.equal(form.querySelector('#pf-audience').textContent, '0 samples saved');
   fields[0].value = 'One.';
   slots.input();
@@ -243,4 +243,56 @@ test('both export buttons prepare readable, separate downloads without source wr
     if (previous) globalThis.document = previous;
     else delete globalThis.document;
   }
+});
+
+test('submit names the selected audience on load and after changes', () => {
+  const { root, form } = importForm({});
+  assert.match(root.innerHTML, />Update profile for Customers<\/button>/);
+  const audience = form.querySelector('#pf-register');
+  for (const [key, label] of [['essay', 'Build profile for Essays'], ['customer', 'Update profile for Customers']]) {
+    audience.value = key;
+    audience.change();
+    assert.equal(form.querySelector('button[type=submit]').textContent, label);
+  }
+});
+
+test('Markdown notice and host transcript example sit before sample entry', () => {
+  const { innerHTML } = page({ route: 'import' });
+  const intro = innerHTML.split('id="pf-drop"')[1].split('id="pf-slots"')[0];
+  assert.match(intro, /Markdown/);
+  assert.match(intro, /skips.*&gt;/i);
+  assert.match(intro, /transcript/i);
+  assert.match(intro, /host/i);
+  assert.match(intro, /guest/i);
+});
+
+test('the owner can reveal a supplied folder path only on import or storage screens', () => {
+  for (const route of ['import', 'privacy']) {
+    const changes = { route, storagePath: '~/Documents/<fictional>', user: { role: 'owner' } };
+    const { innerHTML } = page(changes);
+    assert.match(innerHTML, /<details><summary>Show folder location<\/summary>/);
+    assert.match(innerHTML, /Documents\/&lt;fictional&gt;/);
+    assert.match(innerHTML, /permissions in Finder/i);
+    assert.doesNotMatch(page({ ...changes, user: { role: 'editor' } }).innerHTML, /Show folder location|fictional&gt;/);
+    assert.doesNotMatch(page({ ...changes, storagePath: '' }).innerHTML, /Show folder location/);
+  }
+});
+
+test('long evidence can be expanded and collapsed and resets for the next sample', () => {
+  const long = 'A fictional note. '.repeat(30) + '<script>tail</script>';
+  const root = page({ profile: { ...state.profile, samples: [long, source], count: 2, sampleWords: [90, 5] } });
+  const full = root.querySelector('#pf-full'), excerpt = root.querySelector('#pf-excerpt');
+  assert.equal(full.textContent, 'Show full text');
+  assert.equal(full.hidden, false);
+  assert.doesNotMatch(excerpt.textContent, /tail/);
+  full.click();
+  assert.equal(full.textContent, 'Collapse');
+  assert.equal(full['aria-expanded'], 'true');
+  assert.equal(excerpt.textContent, long);
+  full.click();
+  assert.equal(full['aria-expanded'], 'false');
+  assert.doesNotMatch(excerpt.textContent, /tail/);
+  root.querySelector('#pf-source').change({ target: { value: '1' } });
+  assert.equal(full.hidden, true);
+  assert.equal(excerpt.textContent, source);
 });

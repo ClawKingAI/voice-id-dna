@@ -159,18 +159,17 @@
 }
 .pf .pf-signals dd:last-of-type { grid-column: 1 / -1; font-size: .87rem; line-height: 1.4; color: var(--muted); }
 .pf .pf-evidence label { margin-top: 16px; }
+.pf #pf-full, .pf .pf-store details { margin-top: 12px; }
 .pf .pf-evidence blockquote {
   margin: 18px 0 0;
   padding: 0 10px 0 16px;
   border-left: 3px solid var(--iris);
   font: 400 1.15rem/1.55 var(--serif);
-  max-height: 12rem;
-  overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .pf .pf-guide details { margin: 16px 0; }
-.pf .pf-guide summary {
+.pf .pf-guide summary, .pf .pf-store summary {
   cursor: pointer;
   padding: 12px 16px;
   line-height: 1.35;
@@ -179,7 +178,7 @@
   border-radius: 9px;
   font-weight: 650;
 }
-.pf .pf-guide summary:hover { border-color: var(--ink); }
+.pf summary:hover { border-color: var(--ink); }
 .pf .pf-guide .pf-point { border-left: 3px solid var(--iris); padding-left: 12px; }
 .pf .pf-guide details + p { font-size: .87rem; color: var(--muted); }
 

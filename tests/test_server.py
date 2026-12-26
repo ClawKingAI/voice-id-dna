@@ -96,6 +96,14 @@ class StudioServerTests(unittest.TestCase):
         self.post("logout", self.owner)
         self.post("state", self.owner, code=403)
 
+    def test_folder_path_visible_to_owner_only(self):
+        location = self.post("state", self.owner, demo=False)["storagePath"]
+        self.assertEqual(Path(location).expanduser(), self.home / "writing")
+        staff = self.login(self.post("invite", self.owner, role="staff", name="Dana")["token"])
+        state = self.post("state", staff, demo=False)
+        self.assertIsNone(state.get("storagePath"))
+        self.assertNotIn(str(self.home), json.dumps(state))
+
     def test_monday_check(self):
         self.assertEqual(week(datetime(2026, 12, 28, 8, 59)), "2026-12-21")
         self.assertEqual(week(datetime(2026, 12, 28, 9)), "2026-12-28")

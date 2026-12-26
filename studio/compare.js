@@ -118,7 +118,7 @@ function scorecard(item, side, esc) {
     <h2>${esc(result.names[side])}</h2>
     <div class="ab-effort">
       <div><b>${review.changed}</b><small>Words changed</small></div>
-      <div><b>${duration(review.ms)}</b><small>Time in editor</small></div>
+      <div><b>${duration(review.ms)}</b><small>Time in text box, including reading</small></div>
     </div>
     <small>${review.added} added · ${review.replaced} replaced · ${review.removed} removed</small>
     <p class="ab-copy" dir="auto">${esc(review.text)}</p>
@@ -198,12 +198,15 @@ function bindEditor(form, item, side) {
   field.value = original;
   field.addEventListener('input', () => {
     restore.disabled = field.value === original;
-    if (choices.value !== 'no') choices.value = restore.disabled ? 'as_is' : 'edited';
+    const incompatible = restore.disabled ? 'edited' : 'as_is';
+    for (const choice of choices) {
+      if (choice.value === incompatible) choice.checked = false;
+    }
   });
   restore.addEventListener('click', () => {
     field.value = original;
     restore.disabled = true;
-    choices.value = 'as_is';
+    for (const choice of choices) choice.checked = false;
     field.focus();
   });
   for (const choice of choices) {

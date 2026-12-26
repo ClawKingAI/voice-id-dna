@@ -33,3 +33,9 @@ December 25, 2026. No deadline specified. Deliver the five requested visitor imp
 ### Studio implementation and local checks
 
 Implemented local sign-in, the visual studio, a Mac launcher and separate demo and writing folders. The local interface loaded at desktop and phone widths. A pasted fictional sample produced an 18-word profile that persisted on reload. An approval transformed a different customer message. A temporary editor invitation was revoked in the interface. Server tests cover role enforcement, rollback, storage isolation, weekly preparation with an injected Monday and comparison voting. The bundled Mac runtime smoke check does not exercise a visible native window or system dialogs. Follow up with the eight-persona study against a fresh release checkout. Keep private recordings and aggregate evidence outside this repository.
+
+### Visitor study and repeat checks
+
+The eight fictional visitors tested the visual studio from the public c97324d checkout on four desktop and four phone viewports. Six met their limited goals. One stopped because the custom storage path was unclear, and one missed the approval control after a 15-pixel change in available width rewrapped the text. The original recordings remain separate from all follow-up checks.
+
+The follow-up keeps the approval button at the same height through that width change. The 1280 by 800 exercise verified deferral, approval, a different draft using the new wording, persistence and undo. The owner can inspect the local folder. The import button names the selected audience. Long samples can expand. Restoring text clears the publication answer. The repeat comparison saved a deliberate tie and kept it on reload. Actual calendar execution, real writer preferences, remote collaboration and system file dialogs remain unverified.

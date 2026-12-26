@@ -37,7 +37,7 @@ function exampleEdit(s){
 }
 
 function rulePanel(s,r,i,can){
-  const evidence=r.evidence.map(n=>s.edits.find(e=>e.line===n)).filter(Boolean)
+  const evidence=[...r.evidence].reverse().map(n=>s.edits.find(e=>e.line===n)).filter(Boolean)
   const conflicts=r.conflicts.map(n=>s.edits.find(e=>e.line===n)).filter(Boolean)
   const direct=can('review')
   const decisions=direct?['Approve','Defer','Reject']:can('advise')?['Approve','Reject']:[]
@@ -55,13 +55,16 @@ function rulePanel(s,r,i,can){
        ${!j&&r.conflicts.length?'disabled':''} class="btn ${j?'':'primary'}">${direct?d:'Recommend '+labels[d.toLowerCase()]}</button>`).join('')}
        ${!decisions.length?'Only editors and approvers can review these suggestions.':''}</div></article>`
 }
+export function reviewOrder(rules) {
+  return rules.map((r,i)=>({...r,number:i+1})).sort((a,b)=>Number(a.deferred)-Number(b.deferred))
+}
 function review(s,can) {
-  const pending=s.queue.slice().sort((a,b)=>Number(a.deferred)-Number(b.deferred))
+  const pending=reviewOrder(s.queue)
   return `<div class="row review-top"><p>${s.demo?'Demo edits stay separate from your writing.':'Studio checks every Monday at 9 am local time while open, or when you return.'}
       Only approved wording changes the next preview.</p>
     ${can('refresh')?'<button class="btn" id="scan">Run review now</button>':''}</div>
     <div id="try-new"></div>
-    ${pending.map((r,i)=>rulePanel(s,r,i,can)).join('')||`<section class="panel box"><h2>${s.dirty?'New edits to check':'No pending suggestions'}</h2>
+    ${pending.map(r=>rulePanel(s,r,r.number-1,can)).join('')||`<section class="panel box"><h2>${s.dirty?'New edits to check':'No pending suggestions'}</h2>
     <p>${s.dirty?'Run a review to look for repeated changes.':'A suggestion needs the same change in at least two different corrections.'}</p>
     <button class="btn" data-go="edit">Record a correction</button></section>`}
     <section class="panel box active"><div class="row"><h2>Approved preferences</h2><span class="eyebrow">Revision ${s.revision}</span></div>
@@ -77,7 +80,7 @@ function draft(s){
     <form id="preview" autocomplete="off" spellcheck="false">
       <label for="new-text">Draft to check</label>
       <textarea required id="new-text" rows="5" placeholder="Paste a fresh draft here.">${esc(demoText(s))}</textarea>
-      <p class="desk-note">Preview text stays on this device and isn’t saved by Studio.</p>
+      <p class="desk-note">Studio doesn’t save previews. Copy the reviewed version to hand it back to the writer on this device.</p>
       <div class="actions"><button class="btn primary" type="submit">Apply approved edits</button>
       <button type="button" class="btn" data-go="review">Weekly review</button></div>
     </form></section>
@@ -85,7 +88,7 @@ function draft(s){
     <div class="tip">${icon('profile')}<span>${s.active.length} approved · Revision ${s.revision}. Each audience has a separate set of preferences.</span></div>`
 }
 
-function bindDraft(root,{api,toast}) {
+function bindDraft(root,{api,toast,state}) {
   const field=root.querySelector('#new-text'), result=root.querySelector('#result')
   field.oninput=()=>{result.hidden=true}
   root.querySelector('form').onsubmit=async e=>{
@@ -94,7 +97,7 @@ function bindDraft(root,{api,toast}) {
     const data=await api('preview',{text})
     if(field.value!==text) return
     const n=data.changes.reduce((a,c)=>a+c.count,0)
-    result.innerHTML=`<h2>${n?`${n} edit${n===1?'':'s'} applied`:'No matching edits'}</h2>
+    result.innerHTML=`<h2>${n?`${n} edit${n===1?'':'s'} applied`:state.active.length?'No matching edits':'No approved preferences for this audience yet'}</h2>
       ${previewResult(text,data)}
       <label for="output">Your editable version</label>
       <textarea id="output" rows="4" spellcheck="false" autocomplete="off">${esc(data.text)}</textarea>

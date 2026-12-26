@@ -96,7 +96,11 @@ def workspace(server, user, home, reg, demo, op, body):
         if op == "state":
             history = records(home, reg)
             folder = str(home.relative_to(Path.home())) if server.home == default_home() else "Custom local folder / "+home.name
+            path = home.absolute()
+            if path.is_relative_to(Path.home()):
+                path = Path("~") / path.relative_to(Path.home())
             return dict(data, user=user, demo=demo, register=reg, location=folder,
+                        storagePath=str(path) if user["role"] == "owner" else None,
                         permissions=access.allowed(user["role"]), history=history,
                         advice=[r for r in history if r["op"] == "advise" and r["candidate"] == data["candidate"]],
                         trials=trials.state(home, reg, demo, actor))

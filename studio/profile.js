@@ -4,6 +4,7 @@ const sampleLimit = 256 * 1024;
 const fmt = n => Number(n).toLocaleString('en-US');
 const count = (n, noun) => `${fmt(n)} ${noun}${n === 1 ? '' : 's'}`;
 const selected = state => state.contexts.find(item => item.id === state.register);
+const submitLabel = item => `${item.count ? 'Update' : 'Build'} profile for ${item.label}`;
 const link = (route, label, style = '') =>
   `<button type="button" class="btn ${style}" data-pf-go="${route}">${label}</button>`;
 const alertBox = '<p class="pf-error" role="alert" tabindex="-1"></p>';
@@ -48,6 +49,10 @@ function storage({ state, esc }) {
     <p>Studio saves unencrypted text locally. Everyone with workspace access can read it.
     Studio never uploads it. Backups and synced folders can copy it elsewhere.</p>
     <code>${esc(state.location)}</code>
+    ${state.user?.role === 'owner' && state.storagePath ? `<details><summary>Show folder location</summary>
+      <code>${esc(state.storagePath)}</code>
+      <p>Check folder permissions in Finder before importing. Choose Get Info, then Sharing &amp; Permissions.</p>
+    </details>` : ''}
   </div>`;
 }
 
@@ -82,13 +87,15 @@ function importView(ctx) {
         <p>Use one piece per file or text box. Include only writing you have permission to use. Leave out signatures and forwarded messages.</p>
         <input type="file" accept=".txt,.md" multiple hidden id="pf-files">
         <button type="button" class="pf-drop" id="pf-drop"><strong>Choose files or drop them here</strong>
-          <span>.txt or .md · UTF-8 · Up to 256 KiB each</span></button>
+          <span>Text (.txt) or Markdown (.md) · UTF-8 · Up to 256 KiB each</span></button>
+        <p class="pf-help">Studio skips Markdown quotes starting with &gt;. For a host-only transcript,
+          remove guest replies and speaker labels. Keep just the host’s words, such as “What changed after your first week?”</p>
         <div id="pf-slots">${pasteBox(1)}</div>
         <button id="pf-add" type="button" class="btn">Add another sample</button>
-        <p class="pf-help">Up to 100 samples per import and 4 MiB per audience. Studio skips duplicates and lines starting with &gt;.</p>
+        <p class="pf-help">Up to 100 samples per import and 4 MiB per audience. Studio skips duplicates.</p>
         ${alertBox}
         <div class="pf-row pf-submit"><span role="status" id="pf-status">0 samples selected</span>
-          <button type="submit" class="btn primary">${selected(state).count ? 'Update' : 'Build'} profile</button></div>
+          <button type="submit" class="btn primary">${esc(submitLabel(selected(state)))}</button></div>
       </div>
     </fieldset>
   </form>`;
@@ -108,8 +115,7 @@ function bindImport(root, ctx) {
   const values = () => Array.from(slots.querySelectorAll('textarea'), field => field.value);
   const update = () => {
     status.textContent = count(values().filter(text => text.trim()).length, 'sample') + ' selected';
-    get('button[type=submit]').textContent = (ctx.state.contexts.find(c => c.id === audience.value).count
-      ? 'Update' : 'Build') + ' profile';
+    get('button[type=submit]').textContent = submitLabel(ctx.state.contexts.find(c => c.id === audience.value));
   };
   let next = 2;
   function add(text = '') {
@@ -243,6 +249,8 @@ function signalTable(profile, esc) {
   </section>`;
 }
 
+const preview = text => text.match(/^[\s\S]{0,220}/u)[0].split('\n').slice(0, 5).join('\n');
+
 function evidence(profile, esc) {
   const lengths = profile.sampleWords ?? [];
   const options = profile.samples.map((_, i) =>
@@ -250,7 +258,8 @@ function evidence(profile, esc) {
   return `<section class="pf-space panel pf-evidence"><h2>Source writing</h2>
     <label for="pf-source">Read a saved sample</label>
     <select id="pf-source">${options.join('')}</select>
-    <blockquote id="pf-excerpt" tabindex="0" aria-label="Saved writing" dir="auto">${esc(profile.samples[0])}</blockquote>
+    <button id="pf-full" type="button" class="btn pf-small" aria-controls="pf-excerpt" aria-expanded="false" hidden>Show full text</button>
+    <blockquote id="pf-excerpt" aria-label="Saved writing" dir="auto">${esc(preview(profile.samples[0]))}</blockquote>
   </section>`;
 }
 
@@ -315,9 +324,21 @@ function profileView({ state, esc, can }) {
 
 function bindProfile(root, { state }) {
   const get = key => root.querySelector(key);
+  const full = get('#pf-full'), excerpt = get('#pf-excerpt');
+  let current = state.profile.samples[0], expanded = false;
+  function showSample(open) {
+    const start = preview(current);
+    expanded = open;
+    full.hidden = start === current;
+    full.textContent = open ? 'Collapse' : 'Show full text';
+    full.setAttribute('aria-expanded', String(open));
+    excerpt.textContent = open || full.hidden ? current : start.trimEnd() + '…';
+  }
+  showSample(false);
+  full.addEventListener('click', () => showSample(!expanded));
   get('#pf-source').addEventListener('change', event => {
-    get('#pf-excerpt').textContent = state.profile.samples[Number(event.target.value)];
-    get('#pf-excerpt').scrollTop = 0;
+    current = state.profile.samples[Number(event.target.value)];
+    showSample(false);
   });
   for (const type of ['guide', 'json']) {
     get('#pf-' + type).addEventListener('click', () => {

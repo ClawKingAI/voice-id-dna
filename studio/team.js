@@ -17,7 +17,7 @@ function roleRows(selectable, currentRole) {
     <${tag} class="tm-option">
       ${selectable ? `<input type="radio" name="role" value="${role}" aria-labelledby="tm-${role}"
         aria-describedby="tm-${role}-scope" ${role === 'staff' ? 'checked' : ''}>` : ''}
-      <span><strong id="tm-${role}">${roleName(role)}${role === currentRole ? ' · You' : ''}</strong>
+      <span><strong id="tm-${role}">${roleName(role)}${['creator','executive'].includes(role) ? ' · Can approve changes' : ''}${role === currentRole ? ' · You' : ''}</strong>
       <span id="tm-${role}-scope">${roles[role][1]}</span></span>
     </${tag}>`).join('');
 }
@@ -42,7 +42,7 @@ function accessList() {
     <div class="tm-bar"><h2>Who has access</h2><button type="button" class="btn" data-reload>Refresh list</button></div>
     <p class="tm-error" role="alert" tabindex="-1"></p>
     <ul aria-live="polite"><li>Checking access…</li></ul>
-    <p>Sessions last up to 8 hours. Restarting Studio ends every session and cancels unused codes.</p>
+    <p>Sessions last up to 8 hours. Choose Revoke beside a name to end just that session or cancel its code. Restarting Studio ends all access.</p>
     <p>Each invitation gets one vote per comparison. A new invitation counts as a new participant.</p>
   </section>`;
 }

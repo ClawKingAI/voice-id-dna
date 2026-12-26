@@ -17,3 +17,13 @@ test('word counts and register affect the signature',()=>{
     assert.doesNotMatch(v, /NaN|Infinity/)
   }
 })
+
+import {reviewOrder} from '../studio/desks.js'
+test('a deferred proposal keeps its reference number while pending items come first',()=>{
+  const pair=[{id:'cut',deferred:false},{id:'replace',deferred:false}]
+  const normal=reviewOrder(pair)
+  const held=reviewOrder([{...pair[0],deferred:true},pair[1]])
+  assert.deepEqual(held,[normal[1],{...normal[0],deferred:true}])
+  assert.deepEqual(held.map(r=>r.number),[2,1])
+  assert.equal(pair[0].number,undefined)
+})
