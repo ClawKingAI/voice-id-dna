@@ -1,4 +1,4 @@
-import {icon,esc,signature,highlight} from './visual.js'
+import {icon,esc,signature,highlight,initialScope,workspaceControls,reviewPrompt} from './visual.js'
 import {render as desk} from './desks.js'
 import {render as profile} from './profile.js'
 import {render as team} from './team.js'
@@ -28,8 +28,6 @@ async function call(op,body) {
   const value=await res.json()
   if(!res.ok){
     if(res.status===403 && op!=='login'){
-      session=''
-      stored.clear()
       signIn('Session ended. Request a new code or relaunch the app.')
     }
     throw Error(value.error)
@@ -48,6 +46,10 @@ function menu(on) {
 }
 
 function signIn(error=''){
+  ++turn
+  last=null
+  session=''
+  stored.clear()
   app.className=''
   app.innerHTML=`<div class="welcome"><div class="panel">${brand}
     <h1>Open Studio</h1><p>Enter a one-time code from the studio owner on this computer. If you own this studio, reopen the app to start a session.</p>
@@ -77,13 +79,11 @@ function page(state) {
     <div class="identity"><div class="avatar">${esc(user.name.slice(0,1).toUpperCase())}</div>
     <div><strong>${esc(user.name)}</strong><small>${user.role==='owner'?'Local account':esc(user.role)}</small></div>
     <button id="logout" title="Sign out" aria-label="Sign out">${icon('logout')}</button></div></aside>
-    <main><div class="utility"><div class="mode" role="group" aria-label="Workspace">
-      <button data-space="example" aria-pressed="${demo}">Demo</button>
-      <button data-space="writing" aria-pressed="${!demo}">My writing</button></div>
+    <main><div class="utility">${workspaceControls(state)}
       <button class="security" data-go="privacy">${icon('privacy')}<span>Local only</span></button></div>
     <div id="body"><div class="headline"><h1 tabindex="-1">${titles[route]}</h1>
     <div class="actions">
-    ${['privacy','team','import'].includes(route)?'':`<select id="context" aria-label="Audience">${options}</select>`}
+    ${contexts.length===1 || ['privacy','team','import'].includes(route)?'':`<select id="context" aria-label="Audience">${options}</select>`}
     ${permissions.includes('import') && !['import','privacy','team'].includes(route)?`<button class="btn primary" data-go="import">${icon('plus')}Import writing</button>`:''}
     </div></div>
     <div id="surface"></div></div></main>`
@@ -92,8 +92,6 @@ function page(state) {
   document.querySelector('#logout').onclick=async()=>{
     if(!confirm('Sign out of this window? An owner must reopen the app to sign in again.')) return
     await call('logout',{})
-    stored.clear()
-    session=''
     signIn()
   }
   const picker=document.querySelector('#context')
@@ -152,8 +150,12 @@ addEventListener('pageshow',e=>{if(e.persisted) location.reload()})
 async function start(code) {
   if(code) {
     try{
-      session=(await call('login',{token:code})).session
+      const login=await call('login',{token:code})
+      session=login.session
+      const scope=initialScope(login)
       stored.clear()
+      stored.register=scope.register
+      stored.demo=String(scope.demo)
       stored.session=session
     }catch{signIn('This code is invalid, expired or already used.');return}
   }
@@ -166,6 +168,7 @@ function home(root,{state:s,can}) {
   const context=contexts.find(c=>c.id===register)
   const sample=p.samples[0]
   const head=queue[0]
+  const prompt=reviewPrompt(s.dirty,can)
   const edit=head && edits.find(e=>e.line===head.evidence[0])
   const audience={customer:'Customer messages',essay:'Essays',executive:'Executive memos',social:'Social posts'}
   const hero=`<section id="fingerprint">
@@ -181,17 +184,17 @@ function home(root,{state:s,can}) {
     ${edit?`<p class="explain">You ${head.new?'changed this phrase':'cut this phrase'} in ${head.support} separate edits.</p>
       <div class="excerpt"><div class="eyebrow">Original</div><p>${highlight(edit.before,head.old)}</p>
       <div class="eyebrow">Your correction</div><p>${esc(edit.after)}</p></div>`:
-    `<p class="explain">${s.dirty?'You have fresh edits. Run a review to find repeated changes.':active.length?'Your approved preferences are ready to try on a different draft.':'Save two different corrections with the same change to get a suggestion. You decide which changes to keep.'}</p>`}
+    `<p class="explain">${!s.dirty&&active.length?'Your approved preferences are ready to try on a different draft.':prompt.hint}</p>`}
     <div class="actions">
-      <button class="btn primary" data-go="${head||s.dirty?'review':active.length?'draft':'edit'}">${head?'Review suggestions':s.dirty?'Run review':active.length?'Try a new draft':'Record a correction'}</button>
+      <button class="btn primary" data-go="${head||s.dirty?'review':active.length?'draft':'edit'}">${head?'View suggestions':!s.dirty&&active.length?'Try a new draft':prompt.label}</button>
       <button class="btn" data-go="${head||s.dirty?'edit':'review'}">${head||s.dirty?'Corrections':'Weekly review'}</button>
     </div></section>`
   root.innerHTML=hero+`<div class="overview">${desk}<div class="audiences panel">
-    <div class="row"><h2>Audiences</h2><span class="eyebrow">Samples</span></div>
+    <div class="row"><h2>${contexts.length===1?'Shared audience':'Audiences'}</h2><span class="eyebrow">Samples</span></div>
     ${contexts.map(c=>`<button data-context="${c.id}" aria-pressed="${register===c.id}">
       <span>${audience[c.id]}</span><span class="bars" aria-hidden="true">${histogram(c)}</span><strong>${c.count}</strong></button>`).join('')}
-    <p>Each audience has its own profile and editing preferences.</p></div></div>
-    <div class="tip">${icon('privacy')}<span>${s.demo?'The demo uses fictional writing. Choose My writing for your own samples.':'Files stay on this device. Local copies are unencrypted.'}</span></div>`
+    <p>${contexts.length===1?'Your invitation covers this audience only.':'Each audience has its own profile and editing preferences.'}</p></div></div>
+    <div class="tip">${icon('privacy')}<span>${s.user.role!=='owner'?'This is a shared audience. The owner and others invited to it can read saved work.':s.demo?'The demo uses fictional writing. Choose My writing for your own samples.':'Files stay on this device. Local copies are unencrypted.'}</span></div>`
   root.querySelector('[aria-pressed=true][data-context]').onclick=e=>{e.stopPropagation();go('profile')}
 }
 function histogram(c) {

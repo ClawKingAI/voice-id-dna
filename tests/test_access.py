@@ -21,10 +21,10 @@ class AccessTests(unittest.TestCase):
         return self.access.redeem(self.access.invite(self.owner, name, role))
 
     def test_exact_permissions_and_unknown_operations(self):
-        staff = {"state", "preview", "correct", "vote", "logout"}
+        staff = {"state", "preview", "correct", "vote", "logout", "saveDraft"}
         editor = staff | {"compare", "import", "refresh", "advise"}
         approver = editor | {"review", "undo"}
-        owner = approver | {"reset", "erase", "invite", "revoke", "members"}
+        owner = approver | {"reset", "erase", "invite", "revoke", "members", "removeDraft", "removeSample"}
         for role, expected in (("owner", owner), ("creator", approver), ("executive", approver),
                                ("editor", editor), ("staff", staff)):
             session = self.owner if role == "owner" else self.login(role, f"Test {role}")
@@ -92,7 +92,8 @@ class AccessTests(unittest.TestCase):
         owner, pending = self.access.members(self.owner)
         self.assertEqual(owner["status"], "active")
         self.assertEqual(pending, {"id": pending["id"], "name": "Jo Lee",
-                                   "role": "staff", "status": "pending"})
+                                   "role": "staff", "status": "pending",
+                                   "demo": True, "register": "customer"})
         self.assertRegex(invite, r"^[A-Za-z0-9_-]{43}$")
         self.assertNotIn(invite, repr(vars(self.access)))
         for invalid in (invite, owner["id"], pending["id"], "owner", pending,
@@ -109,6 +110,21 @@ class AccessTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.access.authorize(session, ["state"])
         self.assertEqual(self.access.members(self.owner)[1], {**pending, "status": "active"})
+
+    def test_invite_scope_survives_exchange_and_rejects_invalid_selections(self):
+        for demo, register in [(1, "essay"), ("false", "essay"), (None, "essay"),
+                               (False, None), (False, ["essay"]), (True, "all")]:
+            with self.assertRaises(ValueError):
+                self.access.invite(self.owner, "Drew", "staff", demo=demo, register=register)
+        self.assertEqual(len(self.access.members(self.owner)), 1)
+        code = self.access.invite(self.owner, "Drew", "editor", demo=False, register="executive")
+        pending = self.access.members(self.owner)[1]
+        self.assertEqual((pending["demo"], pending["register"]), (False, "executive"))
+        session = self.access.redeem(code)
+        self.access.user(session).update(demo=True, register="essay")
+        active = self.access.members(self.owner)[1]
+        self.assertEqual(active, {**pending, "status": "active"})
+        self.assertEqual({**self.access.user(session), "status": "active"}, active)
 
     def test_revoke_before_and_after_exchange(self):
         stale = self.access.invite(self.owner, "Rae", "executive")

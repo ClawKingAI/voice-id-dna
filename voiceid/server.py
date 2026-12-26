@@ -12,7 +12,7 @@ import time
 from . import access, studio, trials, weekly
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTERS = ("customer", "social", "essay", "executive")
+REGISTERS = tuple(studio.CONTEXTS)
 ROUTES = ("", "home", "import", "profile", "edit", "review", "draft", "compare", "team", "privacy")
 LIMIT = 8 * 1024 * 1024
 MIME = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
@@ -63,7 +63,11 @@ def reset_aux(home):
 def dispatch(server, session, op, body):
     auth = server.access
     if op == "login":
-        return {"session": auth.redeem(body.get("token", ""))}
+        active = auth.redeem(body.get("token", ""))
+        identity = auth.user(active)
+        if identity["role"] == "owner":
+            return {"session": active}
+        return {"session": active, "demo": identity["demo"], "register": identity["register"]}
     user = auth.authorize(session, op)
     if op == "logout":
         auth.logout(session)
@@ -71,13 +75,16 @@ def dispatch(server, session, op, body):
     if op == "members":
         return {"members": auth.members(session)}
     if op == "invite":
-        return {"token": auth.invite(session, body.get("name"), body.get("role"))}
+        return auth.invitation(session, body.get("name"), body.get("role"),
+                               demo=body.get("demo"), register=body.get("register"))
     if op == "revoke":
         auth.revoke(session, body.get("id"))
         return {}
     demo, reg = body.get("demo"), body.get("register")
     if type(demo) is not bool or reg not in REGISTERS:
         raise ValueError("Select a workspace and audience.")
+    if user["role"] != "owner" and (demo is not user["demo"] or reg != user["register"]):
+        raise PermissionError("Use the workspace and audience on your invitation.")
     home = server.home / ("example" if demo else "writing")
     if home.is_symlink():
         raise ValueError("Choose a private local folder.")
@@ -90,9 +97,10 @@ def workspace(server, user, home, reg, demo, op, body):
     if op in ("compare", "vote"):
         return trials.action(home, reg, demo, op, body, actor)
     if op in ("state", "advise"):
-        if not demo:
+        scoped = user["role"] != "owner"
+        if not demo and not scoped:
             check_due(home, datetime.now())
-        data = studio.state(home, reg, demo)
+        data = studio.state(home, reg, demo, scoped=scoped)
         if op == "state":
             history = records(home, reg)
             folder = str(home.relative_to(Path.home())) if server.home == default_home() else "Custom local folder / "+home.name
@@ -116,6 +124,7 @@ def workspace(server, user, home, reg, demo, op, body):
         records(home, reg, dict(event, name=user["name"], role=user["role"], op=op,
                                 time=datetime.now().isoformat(timespec="minutes")))
     if op in ("erase", "reset"):
+        server.access.workspace_cleared(demo)
         reset_aux(home)
     return result
 

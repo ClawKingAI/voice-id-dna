@@ -2,6 +2,7 @@
 
 from collections import Counter
 from pathlib import Path
+from uuid import uuid4
 
 from . import ingest, metrics, profile, weekly
 
@@ -18,7 +19,9 @@ _SIGNALS = {
 
 
 def save(folder: Path, rows: list[dict]):
-    data = b"".join(weekly._encoded(row) + b"\n" for row in rows)
+    # Ingestion assigns positional IDs. Use a separate identity for destructive actions.
+    records = ({**row, "studioId": row.get("studioId") or uuid4().hex} for row in rows)
+    data = b"".join(weekly._encoded(row) + b"\n" for row in records)
     if len(data) > _MAX_COLLECTION:
         raise ValueError("Keep each audience’s writing collection within 4 MiB.")
     folder.mkdir(mode=0o700, exist_ok=True)
@@ -34,7 +37,26 @@ def read(folder: Path) -> list[dict]:
     rows, _ = ingest.load(path)
     if any(r["register"] != folder.name for r in rows):
         raise ValueError("This sample collection belongs to a different audience.")
-    return rows
+    # The CLI intentionally discards Studio metadata. Preserve it on the local side only.
+    saved = [item for _, item in ingest._records(ingest._read(path, _MAX_COLLECTION), ".jsonl")]
+    if len(saved) != len(rows):
+        raise ValueError("Review the sample collection before making changes.")
+    return [{**row, "studioId": item.get("studioId") or weekly._digest(row)}
+            for row, item in zip(rows, saved)]
+
+
+def _sample_id(row: dict) -> str:
+    # A manual change to the selected text also invalidates old confirmation screens.
+    return weekly._digest([row["studioId"], row["register"], row["text"]])
+
+
+def remove(folder: Path, sample_id: str):
+    """Remove one visible sample under the caller's workspace lock."""
+    rows = read(folder)
+    matches = [row for row in _training(rows) if _sample_id(row) == sample_id]
+    if len(matches) != 1:
+        raise ValueError("This sample changed or was removed. Reopen the profile and select it again.")
+    save(folder, [row for row in rows if row is not matches[0]])
 
 
 def _sample(text: str, register: str) -> dict:
@@ -70,9 +92,10 @@ def counts(rows: list[dict]) -> dict:
 
 
 def describe(rows: list[dict], register: str) -> dict:
-    samples = [row["text"] for row in _training(rows)]
+    visible = _training(rows)
+    samples = [row["text"] for row in visible]
     if not samples:
-        return dict(count=0, words=0, signals=[], samples=[], sampleWords=[],
+        return dict(count=0, words=0, signals=[], samples=[], sampleIds=[], sampleWords=[],
                     guide="", portable=None, strength="empty")
     portable, _ = profile.build(rows, {})
     stats = portable["registers"][register]
@@ -80,6 +103,7 @@ def describe(rows: list[dict], register: str) -> dict:
                 "unit": metrics.CATALOG[key][1], "description": description}
                for key, (label, description) in _SIGNALS.items()]
     return dict(count=stats["documents"], words=stats["words"], signals=signals,
-                samples=samples, sampleWords=[len(metrics.tokens(s)) for s in samples],
+                samples=samples, sampleIds=[_sample_id(row) for row in visible],
+                sampleWords=[len(metrics.tokens(s)) for s in samples],
                 strength=stats["strength"], guide=profile.summary(portable, register),
                 portable=portable)

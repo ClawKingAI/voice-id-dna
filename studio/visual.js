@@ -59,3 +59,27 @@ export function signature(words,register) {
     <path d="M0 128H660" stroke="#fff" opacity=".22" stroke-dasharray="3 5"/>
     <g>${lines.join('')}</g></svg>`
 }
+
+// A guest code selects its destination. Only the owner can switch workspaces.
+export function initialScope(login) {
+  return {demo:login.demo ?? true,register:login.register ?? 'customer'}
+}
+export function workspaceControls({user,demo,contexts,register}) {
+  if(user.role!=='owner') {
+    const audience=contexts.find(c=>c.id===register)
+    return `<div class="shared-scope"><span>${demo?'Demo':'My writing'}</span>
+      <strong>${esc(audience.label)}</strong></div>`
+  }
+  return `<div class="mode" role="group" aria-label="Workspace">
+    <button data-space="example" aria-pressed="${demo}">Demo</button>
+    <button data-space="writing" aria-pressed="${!demo}">My writing</button></div>`
+}
+
+export function reviewPrompt(dirty,can) {
+  if(dirty && !can('refresh'))return {
+    label:'View review',hint:'Edits saved. An editor or approver can check them for repeated changes.'
+  }
+  if(dirty)return {label:'Run review',hint:'You have fresh edits. Run a review to find repeated changes.'}
+  const decision=can('review')?'You decide which changes to keep.':'An approver decides which changes to keep.'
+  return {label:'Record a correction',hint:'Save two different corrections with the same change to get a suggestion. '+decision}
+}

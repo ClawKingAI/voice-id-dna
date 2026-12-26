@@ -1,6 +1,6 @@
 # Contributing safely
 
-Run `python3 -m unittest discover -v` from the root with Python 3.10 or newer. The writing tools have no third-party runtime dependencies. Run `node --test demo/test.cjs` with Node 22 for the interactive example. Its test harness checks the script with simulated page elements. Also review a real browser before making visual or accessibility claims.
+Run `python3 -m unittest discover -v` from the root with Python 3.10 or newer. The writing tools have no third-party runtime dependencies. Run `node --test demo/test.cjs tests/*.test.mjs` with Node 22 or later for the example and Studio interface. These tests use simulated page elements. The Python suite also runs local HTTP checks with temporary workspaces. Also review a real browser before making visual or accessibility claims.
 
 Use only fictional material in examples, tests, screenshots, issue reports and commits. Never post an editor’s original work, exports, personal paths or evidence. The private folder and common outputs are ignored by Git. Other locations can still be committed, so check every staged path.
 

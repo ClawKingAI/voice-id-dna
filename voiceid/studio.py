@@ -5,7 +5,7 @@ from pathlib import Path
 from shutil import rmtree
 from tempfile import TemporaryDirectory
 
-from . import ingest, studio_learning as learning, studio_profile as profiles, weekly
+from . import ingest, studio_drafts as drafts, studio_learning as learning, studio_profile as profiles, weekly
 
 CONTEXTS = {"customer": "Customer message", "social": "Social post",
             "essay": "Essay", "executive": "Executive memo"}
@@ -66,14 +66,16 @@ def _workspace(home: Path, register: str, demo: bool):
         yield desk
 
 
-def state(home: Path, register: str, demo: bool) -> dict:
+def state(home: Path, register: str, demo: bool, *, scoped: bool = False) -> dict:
     """Open the same persisted policies as the CLI without initiating a review."""
     with _workspace(home, register, demo) as desk:
-        rows = {key: profiles.read(desk_path(home, key)) for key in CONTEXTS}
-        contexts = [{"id": key, "label": label, **profiles.counts(rows[key])}
-                    for key, label in CONTEXTS.items()]
+        keys = [register] if scoped else list(CONTEXTS)
+        rows = {key: profiles.read(desk_path(home, key)) for key in keys}
+        contexts = [{"id": key, "label": CONTEXTS[key], **profiles.counts(rows[key])}
+                    for key in keys]
         return dict(register=register, demo=demo, contexts=contexts,
-                    profile=profiles.describe(rows[register], register), **learning.read(desk))
+                    profile=profiles.describe(rows[register], register), drafts=drafts.read(desk),
+                    **learning.read(desk))
 
 
 def action(home: Path, register: str, demo: bool, op: str, body: dict, actor: str) -> dict:
@@ -83,6 +85,8 @@ def action(home: Path, register: str, demo: bool, op: str, body: dict, actor: st
     with _workspace(home, register, demo) as desk:
         if op == "import":
             profiles.append(desk, body.get("samples"))
+        elif op == "removeSample":
+            profiles.remove(desk, body.get("id"))
         elif op == "correct":
             learning.correct(desk, body.get("before"), body.get("after"))
         elif op == "refresh":
@@ -94,6 +98,10 @@ def action(home: Path, register: str, demo: bool, op: str, body: dict, actor: st
                 raise ValueError("Review the current revision before undoing.")
             weekly.rollback(desk, expected_revision=body["revision"])
             weekly.run(desk, register)
+        elif op == "saveDraft":
+            return drafts.save(desk, body, actor)
+        elif op == "removeDraft":
+            drafts.remove(desk, body.get("id"))
         elif op == "preview":
             return learning.preview(desk, body.get("text"))
         elif op == "reset" and demo:

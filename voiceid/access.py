@@ -12,11 +12,13 @@ import secrets
 from threading import RLock
 import time
 
+from .studio import CONTEXTS
+
 
 CODE_SECONDS = 15 * 60
 SESSION_SECONDS = 8 * 60 * 60
 
-_STAFF = frozenset({"state", "preview", "correct", "vote", "logout"})
+_STAFF = frozenset({"state", "preview", "correct", "vote", "logout", "saveDraft"})
 _EDITOR = _STAFF | {"compare", "import", "refresh", "advise"}
 _APPROVER = _EDITOR | {"review", "undo"}
 _PERMISSIONS = {
@@ -24,7 +26,7 @@ _PERMISSIONS = {
     "editor": _EDITOR,
     "creator": _APPROVER,
     "executive": _APPROVER,
-    "owner": _APPROVER | {"reset", "erase", "invite", "revoke", "members"},
+    "owner": _APPROVER | {"reset", "erase", "invite", "revoke", "members", "removeDraft", "removeSample"},
 }
 
 
@@ -46,9 +48,14 @@ class _Grant:
     name: str
     role: str
     expires: float
+    demo: bool | None = None
+    register: str | None = None
 
-    def identity(self) -> dict[str, str]:
-        return {"id": self.id, "name": self.name, "role": self.role}
+    def identity(self) -> dict:
+        user = {"id": self.id, "name": self.name, "role": self.role}
+        if self.role == "owner":
+            return user
+        return {**user, "demo": self.demo, "register": self.register}
 
 
 class Access:
@@ -65,9 +72,10 @@ class Access:
         self._codes = {key: g for key, g in self._codes.items() if g.expires > now}
         self._sessions = {key: g for key, g in self._sessions.items() if g.expires > now}
 
-    def _issue(self, member_id: str, name: str, role: str) -> str:
+    def _issue(self, member_id: str, name: str, role: str,
+               demo: bool | None = None, register: str | None = None) -> str:
         code = secrets.token_urlsafe(32)
-        grant = _Grant(member_id, name, role, time.time() + CODE_SECONDS)
+        grant = _Grant(member_id, name, role, time.time() + CODE_SECONDS, demo, register)
         self._codes = {**self._codes, _digest(code): grant}
         return code
 
@@ -91,7 +99,7 @@ class Access:
             self._sessions = {**self._sessions, _digest(session): active}
             return session
 
-    def user(self, session: str) -> dict[str, str]:
+    def user(self, session: str) -> dict:
         with self._lock:
             self._prune()
             grant = self._sessions.get(_digest(session))
@@ -99,13 +107,13 @@ class Access:
                 raise PermissionError("Sign in again to continue.")
             return grant.identity()
 
-    def authorize(self, session: str, op: str) -> dict[str, str]:
+    def authorize(self, session: str, op: str) -> dict:
         user = self.user(session)
         if not isinstance(op, str) or op not in _PERMISSIONS[user["role"]]:
             raise PermissionError("This operation is unavailable for your role.")
         return user
 
-    def members(self, session: str) -> list[dict[str, str]]:
+    def members(self, session: str) -> list[dict]:
         """Show the owner once, even when multiple owner sessions are active."""
         with self._lock:
             owner = self.authorize(session, "members")
@@ -115,14 +123,22 @@ class Access:
                        for g in self._codes.values() if g.id != "owner"]
             return [{**owner, "status": "active"}, *active, *pending]
 
-    def invite(self, session: str, name: str, role: str) -> str:
+    def invite(self, session: str, name: str, role: str, *, demo=True, register="customer") -> str:
+        """The original local helper defaults to just the example customer audience."""
+        return self.invitation(session, name, role, demo=demo, register=register)["token"]
+
+    def invitation(self, session: str, name: str, role: str, *, demo: bool, register: str) -> dict:
+        """Issue a single-use code and a distinct, non-secret revocation handle."""
         with self._lock:
             self.authorize(session, "invite")
             if not isinstance(role, str) or role == "owner" or role not in _PERMISSIONS:
                 raise ValueError("Choose creator, executive, editor or staff.")
             if not isinstance(name, str) or not name.isprintable() or not 1 <= len(name.strip()) <= 80:
                 raise ValueError("Use a display name of 1 to 80 printable characters.")
-            return self._issue(secrets.token_hex(16), name.strip(), role)
+            if type(demo) is not bool or not isinstance(register, str) or register not in CONTEXTS:
+                raise ValueError("Select one workspace and audience.")
+            member_id = secrets.token_hex(16)
+            return {"id": member_id, "token": self._issue(member_id, name.strip(), role, demo, register)}
 
     def revoke(self, session: str, id: str) -> None:
         with self._lock:
@@ -132,6 +148,14 @@ class Access:
                 raise ValueError("Choose an invited member.")
             self._codes = {k: g for k, g in self._codes.items() if g.id != id}
             self._sessions = {k: g for k, g in self._sessions.items() if g.id != id}
+
+    def workspace_cleared(self, demo: bool) -> None:
+        """Host callback after an authorized reset. Owner grants have no workspace."""
+        if type(demo) is not bool:
+            raise ValueError("Select one workspace.")
+        with self._lock:
+            self._codes = {k: g for k, g in self._codes.items() if g.demo is not demo}
+            self._sessions = {k: g for k, g in self._sessions.items() if g.demo is not demo}
 
     def logout(self, session: str) -> None:
         with self._lock:

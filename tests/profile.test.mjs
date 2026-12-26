@@ -296,3 +296,58 @@ test('long evidence can be expanded and collapsed and resets for the next sample
   assert.equal(full.hidden, true);
   assert.equal(excerpt.textContent, source);
 });
+
+test('a sample removal needs explicit confirmation for the current selection', async () => {
+  const calls = [];
+  const profile = { ...state.profile, count: 2, samples: ['First.', 'Second.'], sampleIds: ['a', 'b'] };
+  const root = page({ profile }, {
+    api: async (...args) => calls.push(args), refresh: async () => calls.push('refresh'),
+    toast: message => calls.push(message),
+  });
+  assert.match(root.innerHTML, /Remove this sample/);
+  assert.match(root.innerHTML, /corrections.*exports/i);
+  const open = root.querySelector('#pf-remove'), confirm = root.querySelector('#pf-delete');
+  const detail = root.querySelector('#pf-confirm-sample'), picker = root.querySelector('#pf-source');
+  open.click();
+  assert.equal(detail.hidden, false);
+  root.querySelector('#pf-cancel').click();
+  assert.equal(detail.hidden, true);
+  open.click();
+  picker.change({ target: { value: '1' } });
+  assert.equal(detail.hidden, true);
+  await confirm.click();
+  assert.deepEqual(calls, []);
+  open.click();
+  await Promise.all([confirm.click(), confirm.click()]);
+  assert.deepEqual(calls.slice(0, 2), [['removeSample', { id: 'b' }], 'refresh']);
+  assert.match(calls[2], /sample removed/i);
+  assert.equal(calls.length, 3);
+  assert.doesNotMatch(page({ profile }, { can: () => false }).innerHTML, /pf-remove|pf-delete/);
+});
+
+test('scoped invitations are explained before entering writing and in storage', () => {
+  for (const route of ['privacy', 'import']) {
+    const { innerHTML } = page({ route });
+    assert.match(innerHTML, /this audience/i);
+    assert.doesNotMatch(innerHTML, /see writing in both workspaces/i);
+    assert.match(innerHTML, /one sample/i);
+  }
+  const upload = page({ route: 'import' }).innerHTML.split('id="pf-drop"')[1].split('</button>')[0];
+  assert.match(upload, /skips.*&gt;/i);
+});
+
+test('when the selected sample changed, the warning is shown and the owner can cancel', async () => {
+  const profile = { ...state.profile, sampleIds: ['stale'] };
+  const root = page({ profile }, {
+    api: async () => { throw Error('Reopen the profile and select it again.'); },
+    refresh: () => assert.fail('a rejected removal must not refresh'),
+  });
+  root.querySelector('#pf-remove').click();
+  await root.querySelector('#pf-delete').click();
+  assert.equal(root.querySelector('#pf-source').disabled, false);
+  const panel = root.querySelector('#pf-confirm-sample');
+  assert.match(panel.querySelector('.pf-error').textContent, /select it again/);
+  root.querySelector('#pf-cancel').click();
+  assert.equal(panel.hidden, true);
+  assert.equal(root.querySelector('#pf-remove').focused, true);
+});

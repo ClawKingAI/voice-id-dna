@@ -205,3 +205,13 @@
   .pf .pf-summary h2, .pf .pf-blank h2 { font-size: 1.55rem; }
   .pf .pf-submit { gap: 14px; }
 }
+
+.pf .pf-removal {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+.pf .pf-removal p { font-size: .9rem; }
+.pf .pf-removal .btn, .pf #pf-remove { min-height: 44px; }

@@ -46,7 +46,7 @@ export function sampleBatch(values) {
 function storage({ state, esc }) {
   return `<div class="pf-store">
     <strong>${state.demo ? 'Demo only · Use fictional writing here.' : 'Saved on this computer'}</strong>
-    <p>Studio saves unencrypted text locally. Everyone with workspace access can read it.
+    <p>Studio saves unencrypted text locally. The owner and anyone granted workspace access for this audience can read it.
     Studio never uploads it. Backups and synced folders can copy it elsewhere.</p>
     <code>${esc(state.location)}</code>
     ${state.user?.role === 'owner' && state.storagePath ? `<details><summary>Show folder location</summary>
@@ -79,7 +79,7 @@ function importView(ctx) {
         <select id="pf-register">${options}</select>
         <p class="pf-help" id="pf-audience">${count(selected(state).count, 'sample')} saved</p>
         ${storage(ctx)}
-        <p class="pf-help">${state.demo ? 'The owner can reset all demo changes in Privacy &amp; storage. My writing stays separate.'
+        <p class="pf-help">The owner can remove one sample from Writing profile. ${state.demo ? 'The owner can reset all demo changes in Privacy &amp; storage. My writing stays separate.'
           : 'In Privacy &amp; storage, the owner can erase all four audiences together. The demo, downloads and backups stay separate.'}</p>
       </div>
       <div class="pf-space pf-composer">
@@ -87,8 +87,9 @@ function importView(ctx) {
         <p>Use one piece per file or text box. Include only writing you have permission to use. Leave out signatures and forwarded messages.</p>
         <input type="file" accept=".txt,.md" multiple hidden id="pf-files">
         <button type="button" class="pf-drop" id="pf-drop"><strong>Choose files or drop them here</strong>
-          <span>Text (.txt) or Markdown (.md) · UTF-8 · Up to 256 KiB each</span></button>
-        <p class="pf-help">Studio skips Markdown quotes starting with &gt;. For a host-only transcript,
+          <span>Text (.txt) or Markdown (.md) · UTF-8 · Up to 256 KiB each</span>
+          <span>Studio skips lines starting with &gt; in files and pasted text.</span></button>
+        <p class="pf-help">For a host-only transcript,
           remove guest replies and speaker labels. Keep just the host’s words, such as “What changed after your first week?”</p>
         <div id="pf-slots">${pasteBox(1)}</div>
         <button id="pf-add" type="button" class="btn">Add another sample</button>
@@ -251,7 +252,7 @@ function signalTable(profile, esc) {
 
 const preview = text => text.match(/^[\s\S]{0,220}/u)[0].split('\n').slice(0, 5).join('\n');
 
-function evidence(profile, esc) {
+function evidence(profile, esc, removable) {
   const lengths = profile.sampleWords ?? [];
   const options = profile.samples.map((_, i) =>
     `<option value="${i}">Sample ${i + 1}${lengths[i] ? ' · ' + count(lengths[i], 'word') : ''}</option>`);
@@ -260,6 +261,18 @@ function evidence(profile, esc) {
     <select id="pf-source">${options.join('')}</select>
     <button id="pf-full" type="button" class="btn pf-small" aria-controls="pf-excerpt" aria-expanded="false" hidden>Show full text</button>
     <blockquote id="pf-excerpt" aria-label="Saved writing" dir="auto">${esc(preview(profile.samples[0]))}</blockquote>
+    ${removable ? `<button id="pf-remove" class="btn pf-small" type="button"
+      aria-expanded="false" aria-controls="pf-confirm-sample">Remove this sample</button>
+      <div class="pf-removal" id="pf-confirm-sample" hidden>
+        <strong id="pf-target"></strong>
+        <p id="pf-effect">This permanently removes the selected text and recalculates the profile.
+          Your other samples, corrections, saved drafts, exports and backups stay intact.</p>
+        <div class="pf-actions">
+          <button type="button" id="pf-cancel" class="btn">Cancel</button>
+          <button type="button" id="pf-delete" class="btn primary" aria-describedby="pf-target pf-effect">Remove permanently</button>
+        </div>
+        ${alertBox}
+      </div>` : ''}
   </section>`;
 }
 
@@ -300,7 +313,7 @@ function profileView({ state, esc, can }) {
   if (!profile.count) return `<section class="panel pf-space pf-blank">
     <span class="eyebrow">${audience}</span><h2>No writing samples yet</h2>
     <p>${can('import') ? 'Add a piece you wrote for this audience to see how you structure sentences, paragraphs and questions.'
-      : 'Ask the owner to add writing for this audience, or switch to another audience.'}</p>
+      : 'Ask the owner to add writing for this audience.'}</p>
     ${can('import') ? link('import', 'Add the first sample', 'primary') : link('home', 'Back to overview')}
   </section>`;
   const guidance = profile.strength === 'sparse'
@@ -315,14 +328,54 @@ function profileView({ state, esc, can }) {
     </section>
     <div class="pf-columns">
       ${signalTable(profile, esc)}
-      <div class="pf-rail">${evidence(profile, esc)}${guidePanel(profile, esc)}</div>
+      <div class="pf-rail">${evidence(profile, esc, can('removeSample'))}${guidePanel(profile, esc)}</div>
     </div>
     <div class="pf-actions pf-end">
       ${can('preview') ? link('draft', 'Check a draft', 'primary') : ''}
     </div>`;
 }
 
-function bindProfile(root, { state }) {
+function bindRemoval(root, ctx) {
+  const get = key => root.querySelector(key);
+  const picker = get('#pf-source'), trigger = get('#pf-remove'), panel = get('#pf-confirm-sample');
+  const submit = get('#pf-delete'), cancel = get('#pf-cancel');
+  const profile = ctx.state.profile;
+  let index = 0;
+  function toggle(open) {
+    panel.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    panel.querySelector('.pf-error').textContent = '';
+    get('#pf-target').textContent = `Remove sample ${index + 1} from ${selected(ctx.state).label}?`;
+  }
+  toggle(false);
+  trigger.addEventListener('click', () => {
+    toggle(panel.hidden);
+    if (!panel.hidden) cancel.focus();
+  });
+  cancel.addEventListener('click', () => { toggle(false); trigger.focus(); });
+  submit.addEventListener('click', async () => {
+    if (panel.hidden || submit.disabled) return;
+    const controls = [picker, trigger, submit, cancel];
+    for (const control of controls) control.disabled = true;
+    try {
+      await ctx.api('removeSample', { id: profile.sampleIds[index] });
+    } catch (error) {
+      for (const control of controls) control.disabled = false;
+      return report(panel, error);
+    }
+    if (panel.isConnected === false) return;
+    try {
+      await ctx.refresh();
+      ctx.toast('Sample removed. Profile updated.');
+    } catch {
+      ctx.toast('Sample removed. Reopen the profile to refresh it.');
+    }
+  });
+  return next => { index = next; toggle(false); };
+}
+
+function bindProfile(root, ctx) {
+  const { state } = ctx;
   const get = key => root.querySelector(key);
   const full = get('#pf-full'), excerpt = get('#pf-excerpt');
   let current = state.profile.samples[0], expanded = false;
@@ -336,17 +389,20 @@ function bindProfile(root, { state }) {
   }
   showSample(false);
   full.addEventListener('click', () => showSample(!expanded));
+  const resetRemoval = ctx.can('removeSample') ? bindRemoval(root, ctx) : null;
   get('#pf-source').addEventListener('change', event => {
-    current = state.profile.samples[Number(event.target.value)];
+    const index = Number(event.target.value);
+    current = state.profile.samples[index];
+    resetRemoval?.(index);
     showSample(false);
   });
   for (const type of ['guide', 'json']) {
     get('#pf-' + type).addEventListener('click', () => {
       try {
-        get('.pf-error').textContent = '';
+        get('.pf-guide .pf-error').textContent = '';
         download(state, type);
       } catch {
-        report(root, Error('Couldn’t start the download. Check your browser’s download settings.'));
+        report(get('.pf-guide'), Error('Couldn’t start the download. Check your browser’s download settings.'));
       }
     });
   }
@@ -356,8 +412,8 @@ function privacyView(ctx) {
   const { state, can, esc } = ctx;
   const action = state.demo ? 'Reset demo' : 'Erase writing workspace';
   const warning = state.demo
-    ? 'This restores the original fictional samples and edits. You lose all demo changes and votes. Your writing workspace stays intact.'
-    : 'This permanently removes samples, profiles, edits, review history and votes for all four audiences in your writing workspace. The demo stays intact.';
+    ? 'This restores the original fictional samples and edits. You lose all demo changes, saved drafts and votes. Your writing workspace stays intact.'
+    : 'This permanently removes samples, profiles, edits, saved drafts, review history and votes for all four audiences in your writing workspace. The demo stays intact.';
   const owner = can(state.demo ? 'reset' : 'erase');
   return `<div class="pf-columns">
     <section class="pf-space panel">
@@ -368,12 +424,13 @@ function privacyView(ctx) {
     </section>
     <div class="pf-rail">
       <section class="panel pf-space"><h2>Access and copies</h2>
-        <p>Team members on this computer can see writing in both workspaces. People with access to the storage folder can also read its files.</p>
+        <p>Each invitation grants access to one audience in one workspace. Anyone with access to the storage folder can read its files.</p>
+        <p>The owner can remove one sample in Writing profile. Saved drafts and corrections are separate.</p>
         <p>Store downloads outside shared or synced folders. Existing exports and backups survive a reset or erasure.</p>
-        ${can('members') ? link('team', 'Manage team access') : ''}
+        <div class="pf-actions">${link('profile', 'Writing profile')}${can('members') ? link('team', 'Manage team access') : ''}</div>
       </section>
       <section class="panel pf-space pf-danger"><h2>${action}</h2>
-        <p>${warning} Team members keep their access.</p>
+        <p>${warning} Guest sessions and unused invitations for this workspace will end.</p>
         ${owner ? `<form id="pf-destructive" autocomplete="off" novalidate>
           ${!state.demo ? `<label for="pf-confirm">Type ERASE to confirm</label>
             <input type="text" id="pf-confirm" spellcheck="false" autocomplete="off" aria-describedby="pf-confirm-error">`

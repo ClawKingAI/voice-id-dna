@@ -1,6 +1,6 @@
 // The server enforces these permissions. This screen explains them before sharing.
 const roles = {
-  staff: ['Staff', 'Read samples and history, preview drafts, submit corrections and vote in blind comparisons.'],
+  staff: ['Staff', 'Read samples and history, preview and save drafts, submit corrections and vote in blind comparisons.'],
   editor: ['Editor', 'Staff access, plus import samples, start comparisons, refresh proposals and recommend changes.'],
   creator: ['Creator', 'Editor access, plus approve, reject, defer and undo changes to the writing guide.'],
   executive: ['Executive', 'The same approval and undo rights as a creator, under an executive title.'],
@@ -22,16 +22,44 @@ function roleRows(selectable, currentRole) {
     </${tag}>`).join('');
 }
 
-function invitation() {
+function scopeLabel({ demo, register }, contexts) {
+  const label = contexts.find(c => c.id === register)?.label;
+  if (typeof demo !== 'boolean' || !label) return 'Unconfirmed access';
+  return (demo ? 'Demo' : 'My writing') + ' · ' + label;
+}
+
+function invitationLabel(grant, contexts) {
+  return roleName(grant.role) + ' · ' + scopeLabel(grant, contexts);
+}
+
+function invitation({ state, esc }) {
+  const { demo, register, contexts } = state;
+  const option = (value, label, current) =>
+    `<option value="${esc(value)}"${current === value ? ' selected' : ''}>${esc(label)}</option>`;
   return `<form autocomplete="off">
     <fieldset class="tm-fields">
       <legend>Invite someone</legend>
       <label for="tm-name">Display name</label>
       <input id="tm-name" type="text" name="name" required maxlength="80" autocomplete="off" aria-describedby="tm-name-hint">
       <p id="tm-name-hint">Use a distinct name. It appears beside their editorial activity.</p>
+      <div class="tm-selects">
+        <label for="tm-space">Workspace
+          <select id="tm-space" name="demo" required>
+            ${option('true', 'Demo', String(demo))}${option('false', 'My writing', String(demo))}
+          </select>
+        </label>
+        <label for="tm-register">Audience
+          <select id="tm-register" name="register" required>
+            ${contexts.map(c => option(c.id, c.label, register)).join('')}
+          </select>
+        </label>
+      </div>
       <fieldset class="tm-choices"><legend>Choose a role</legend>${roleRows(true)}</fieldset>
       <p class="tm-error" role="alert" tabindex="-1"></p>
-      <button class="btn primary" type="submit">Create invitation</button>
+      <div class="tm-summary" aria-live="polite" aria-atomic="true">
+        <strong id="tm-summary"></strong><span id="tm-visible"></span>
+      </div>
+      <button class="btn primary" type="submit" aria-describedby="tm-summary tm-visible">Create invitation</button>
       <p>A one-time code expires in 15 minutes. Nothing is emailed.</p>
     </fieldset>
   </form>`;
@@ -52,7 +80,7 @@ function activity({ state, esc }) {
   const audience = state.contexts?.find(c => c.id === state.register)?.label || state.register;
   return `<section class="tm-activity">
     <div class="tm-bar"><h2>Recent editorial activity</h2>
-      <span>${state.demo ? 'Demo' : 'Personal writing'} · ${esc(audience)}</span></div>
+      <span>${state.demo ? 'Demo' : 'My writing'} · ${esc(audience)}</span></div>
     ${events.length ? `<ol>${events.map(entry => {
       const decision = decisions[entry.decision];
       const action = entry.op === 'review' && decision
@@ -79,9 +107,12 @@ async function copy(container, value, label) {
   }
 }
 
-function handoff(box, { name, role, token }, ctx, finish) {
+function handoff(box, grant, ctx, finish) {
+  const { name, token } = grant;
   box.innerHTML = `<h2 tabindex="-1">Invitation for ${ctx.esc(name)}</h2>
-    <p>${roleName(role)} access to both workspaces. Use a separate browser profile on this computer while Studio is running.</p>
+    <div class="tm-summary"><strong>${ctx.esc(invitationLabel(grant, ctx.state.contexts))}</strong>
+      <span>Access is limited to this audience in this workspace.</span></div>
+    <p>Use a separate browser profile on this computer while Studio is running.</p>
     <h3>1. Open this local address</h3>
     <code>${ctx.esc(location.origin)}</code>
     <button type="button" class="btn" data-address>Copy address</button>
@@ -136,16 +167,19 @@ function manageRoster(page, ctx, checkCode) {
     const item = document.createElement('li');
     const self = member.id === ctx.state.user.id;
     const name = ctx.esc(member.name);
+    const scope = self ? 'All workspaces and audiences' : scopeLabel(member, ctx.state.contexts);
     item.innerHTML = `<span><strong>${name}${self ? ' · You' : ''}</strong>
-      <span>${roleName(member.role)} · ${member.status === 'pending' ? 'Pending' : 'Active'}</span></span>`;
+      <span>${roleName(member.role)} · ${member.status === 'pending' ? 'Pending' : 'Active'}</span>
+      <span>${ctx.esc(scope)}</span></span>`;
     if (self || !ctx.can('revoke')) return item;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn';
     button.textContent = 'Revoke';
-    button.setAttribute('aria-label', 'Revoke access for ' + member.name);
+    button.setAttribute('aria-label', 'Revoke access for ' + member.name + ' · ' + roleName(member.role) + ' · ' + scope);
     button.onclick = () => {
       item.innerHTML = `<div><strong>Revoke access for ${name}?</strong>
+        <p>${roleName(member.role)} · ${ctx.esc(scope)}</p>
         <p>This cancels their code or session. Their edits and past votes stay on file.</p>
         <div class="tm-buttons"><button class="btn" type="button">Cancel</button>
         <button class="btn primary" type="button">Confirm revoke</button></div></div>`;
@@ -183,14 +217,35 @@ function manageInvites(page, ctx) {
   const form = page.querySelector('form');
   const box = page.querySelector('.tm-code');
   const error = form.querySelector('.tm-error');
-  const nameField = form.elements.namedItem('name');
+  const field = key => form.elements.namedItem(key);
+  const nameField = field('name');
   const fields = form.querySelector('.tm-fields');
   let pending = null;
   const reload = manageRoster(page, ctx, members => {
     if (!pending) return;
-    const waiting = members.some(m => m.status === 'pending' && m.name === pending.name && m.role === pending.role);
+    const waiting = members.some(m => m.status === 'pending' && m.id === pending.id);
     if (!waiting) finish(false);
   });
+
+  function selection() {
+    const role = field('role').value;
+    const space = field('demo').value;
+    const register = field('register').value;
+    if (!inviteRoles.includes(role) || !['true', 'false'].includes(space)
+        || !ctx.state.contexts.some(c => c.id === register)) return null;
+    return { role, demo: space === 'true', register };
+  }
+
+  function preview() {
+    const scope = selection();
+    form.querySelector('#tm-summary').textContent = scope
+      ? invitationLabel(scope, ctx.state.contexts) : 'Choose a workspace, audience and role.';
+    form.querySelector('#tm-visible').textContent = !scope ? '' : scope.demo
+      ? 'This code only opens the selected Demo audience. It gives no access to My writing.'
+      : 'This person can read the samples, drafts and history you keep in this audience.';
+  }
+  form.onchange = preview;
+  preview();
 
   function finish(focus = true) {
     window.clearTimeout(pending?.timer);
@@ -198,6 +253,7 @@ function manageInvites(page, ctx) {
     box.replaceChildren();
     box.hidden = true;
     form.reset();
+    preview();
     form.hidden = false;
     if (focus) nameField.focus();
   }
@@ -206,24 +262,25 @@ function manageInvites(page, ctx) {
     event.preventDefault();
     if (fields.disabled || pending) return;
     const name = nameField.value.trim();
-    const role = form.elements.namedItem('role').value;
+    const scope = selection();
+    if (!scope) return report(error, 'Choose a workspace, audience and role.');
     if (!name) return report(error, 'Enter a display name.');
     error.textContent = '';
     fields.disabled = true;
     const started = Date.now();
     try {
-      const { token } = await ctx.api('invite', { name, role });
+      const { token, id } = await ctx.api('invite', { name, ...scope });
       if (!page.isConnected) return;
       form.hidden = true;
       box.hidden = false;
-      handoff(box, { name, role, token }, ctx, finish);
+      handoff(box, { name, ...scope, token }, ctx, finish);
       const timer = window.setTimeout(() => {
         if (!page.isConnected) return;
         finish(false);
         ctx.toast('The code window has closed.');
         reload();
       }, Math.max(0, 900000 - (Date.now() - started)));
-      pending = { name, role, timer };
+      pending = { id, timer };
       reload();
     } catch (err) {
       if (page.isConnected) {
@@ -242,16 +299,18 @@ export function render(root, ctx) {
   const manage = can('members') && can('invite');
   root.innerHTML = `<div class="tm-page">
     <div class="tm-scope"><strong>This computer only.</strong>
-    Every invitation gives access to all audiences in both Demo and My writing.
-    Invite only people you trust to read your samples.</div>
+    ${manage ? 'Share one audience in one workspace. Each person can read the samples, saved drafts and history there.'
+      : 'Your access is limited to one audience in one workspace.'}</div>
     <div class="tm-layout">
       <section class="tm-invite panel">
-        ${manage ? invitation() + '<div class="tm-code" hidden></div>'
+        ${manage ? invitation(ctx) + '<div class="tm-code" hidden></div>'
           : `<h2>Roles and permissions</h2>${roleRows(false, state.user.role)}`}
       </section>
       <div class="tm-aside">
         ${manage ? accessList() : `<section><h2>Signed in as ${ctx.esc(state.user.name)}</h2>
-          <p>${roleName(state.user.role)} access lasts up to 8 hours or until the owner revokes access or Studio restarts.</p></section>`}
+          <div class="tm-summary"><strong>${ctx.esc(invitationLabel(state.user, state.contexts))}</strong>
+            <span>You can read samples, saved drafts and activity here.</span></div>
+          <p>Your session lasts up to 8 hours or until the owner revokes access or Studio restarts.</p></section>`}
         <p class="tm-owner">${roles.owner[1]} Roles control Studio actions. Anyone using the same computer account may still open the underlying files.</p>
       </div>
     </div>

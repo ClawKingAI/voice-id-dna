@@ -62,6 +62,18 @@ class StudioTests(TestCase):
                 self.assertRaises(ValueError, self.do, "import", samples=samples)
         self.assertEqual(self.view()["profile"]["count"], 0)
 
+    def test_recheck_after_another_person_approves_uses_the_new_revision(self):
+        proposal = self.propose()
+        text = "The kiln will open next Tuesday."
+        prior = self.do("preview", text=text)
+        self.vote(proposal)
+        self.assertRaises(ValueError, self.do, "saveDraft", text=text,
+                          checked=prior["text"], revision=prior["revision"])
+        current = self.do("preview", text=text)
+        self.assertEqual((current["revision"], current["approvedCount"]), (1, 1))
+        saved = self.do("saveDraft", text=text, checked=current["text"], revision=current["revision"])
+        self.assertEqual(saved["draft"]["revision"], 1)
+
     def test_demo_review_one_at_a_time_and_undo(self):
         self.demo = True
         first = self.view()
@@ -70,7 +82,7 @@ class StudioTests(TestCase):
         self.assertEqual(first["queue"][0]["evidence"], [1, 2, 3])
         self.assertEqual(first["edits"][0]["line"], 1)
         draft = "We’re excited to announce your cups are ready. Come at your earliest convenience."
-        self.assertEqual(self.do("preview", text=draft), {"text": draft, "changes": []})
+        self.assertEqual(self.do("preview", text=draft), {"text": draft, "changes": [], "revision": 0, "approvedCount": 0})
         self.vote(first, "defer", 1)
         self.assertTrue(self.view()["queue"][1]["deferred"])
         self.assertEqual(self.view()["revision"], 0)
@@ -223,7 +235,7 @@ class StudioTests(TestCase):
         result = self.do("preview", text=draft)
         self.assertEqual(result["text"], f"The firing is over.\n{locked}\nThe ice is gone.")
         self.assertEqual(result["changes"][0]["count"], 2)
-        self.assertEqual(self.do("preview", text=locked), {"text": locked, "changes": []})
+        self.assertEqual(self.do("preview", text=locked), {"text": locked, "changes": [], "revision": 1, "approvedCount": 1})
 
     def test_preview_preserves_leading_quoted_apostrophes_and_contacts(self):
         self.vote(self.propose())

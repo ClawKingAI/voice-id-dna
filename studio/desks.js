@@ -2,7 +2,7 @@ import {esc, highlight, icon} from './visual.js'
 
 const example = "We're excited to announce your speckled pitcher is ready. Pick it up at your earliest convenience."
 const local = s => s.demo ? 'Use fictional writing in the demo.' : 'Edits are saved unencrypted on this device.'
-const note = s => `<p class="desk-note">${local(s)} Everyone with studio access can read saved work.</p>`
+const note = s => `<p class="desk-note">${local(s)} People with access to this audience in this workspace can read saved work.</p>`
 const pair = (edit,rule) => `<div class="pair">
   <div><span class="eyebrow">Original draft</span><p>${highlight(edit.before,rule?.old)}</p></div>
   <div><span class="eyebrow">Your correction</span><p>${esc(edit.after)}</p></div></div>`
@@ -65,7 +65,7 @@ function review(s,can) {
     ${can('refresh')?'<button class="btn" id="scan">Run review now</button>':''}</div>
     <div id="try-new"></div>
     ${pending.map(r=>rulePanel(s,r,r.number-1,can)).join('')||`<section class="panel box"><h2>${s.dirty?'New edits to check':'No pending suggestions'}</h2>
-    <p>${s.dirty?'Run a review to look for repeated changes.':'A suggestion needs the same change in at least two different corrections.'}</p>
+    <p>${s.dirty?(can('refresh')?'Run a review to look for repeated changes.':'An editor or approver can check the saved corrections.'):'A suggestion needs the same change in at least two different corrections.'}</p>
     <button class="btn" data-go="edit">Record a correction</button></section>`}
     <section class="panel box active"><div class="row"><h2>Approved preferences</h2><span class="eyebrow">Revision ${s.revision}</span></div>
     ${s.active.map(r=>`<p class="accepted">${icon('check')}${ruleName(r)} ${r.conflicts.length?' · Conflict with a saved final. Check before use.':''}</p>`).join('')||
@@ -74,42 +74,150 @@ function review(s,can) {
     ${s.canUndo&&can('undo')?'<button class="btn" id="undo">Undo last approval</button>':''}</div></section>`
 }
 
-function draft(s){
+const audience=s=>esc(s.contexts.find(c=>c.id===s.register)?.label)
+const scope=s=>`${s.demo?'Demo':'My writing'} · ${audience(s)}`
+
+function draftHelp(count,can) {
+  if(count)return 'Preview the effect of approved edits on a different piece. Check names, facts and quotations before using the result.'
+  return can('review')?'No preferences are active here. Approve a suggestion in Weekly review to change the preview.'
+    :'No preferences are active here. An approver decides which suggestions affect this audience.'
+}
+const draftVersion=(count,revision)=>`${count} approved · Revision ${revision}. Each audience has a separate set of preferences.`
+
+function draft(s,can){
   return `<section class="panel box"><h2>Try a new draft</h2>
-    <p>${s.active.length?'Preview the effect of approved edits on a different piece. Check names, facts and quotations before using the result.':'No preferences are active here. Approve a suggestion in Weekly review to change the preview.'}</p>
+    <p id="draft-help">${draftHelp(s.active.length,can)}</p>
     <form id="preview" autocomplete="off" spellcheck="false">
       <label for="new-text">Draft to check</label>
       <textarea required id="new-text" rows="5" placeholder="Paste a fresh draft here.">${esc(demoText(s))}</textarea>
-      <p class="desk-note">Studio doesn’t save previews. Copy the reviewed version to hand it back to the writer on this device.</p>
+      <p class="desk-note">Previews stay unsaved unless you choose Save for review. ${local(s)}</p>
       <div class="actions"><button class="btn primary" type="submit">Apply approved edits</button>
       <button type="button" class="btn" data-go="review">Weekly review</button></div>
     </form></section>
     <section id="result" class="panel box" aria-live="polite" hidden></section>
-    <div class="tip">${icon('profile')}<span>${s.active.length} approved · Revision ${s.revision}. Each audience has a separate set of preferences.</span></div>`
+    <div class="tip">${icon('profile')}<span id="draft-version">${draftVersion(s.active.length,s.revision)}</span></div>
+    <section id="saved-drafts" aria-labelledby="saved-title">${savedDrafts(s,can)}</section>`
 }
 
-function bindDraft(root,{api,toast,state}) {
+export function checkedDraft(text,data,s,can) {
+  const n=data.changes.reduce((a,c)=>a+c.count,0)
+  const title=n?`${n} edit${n===1?'':'s'} applied`:data.approvedCount?'No matching edits':`No approved preferences for ${audience(s)} yet`
+  return `<h2>${title}</h2>${previewResult(text,data)}
+    <label for="output">Your editable version</label>
+    <textarea id="output" rows="4" spellcheck="false" autocomplete="off"></textarea>
+    ${can('saveDraft')?`<p class="desk-note" id="draft-notice">Save the original, checked version and your edits on this device.
+      Anyone with access to <strong>${scope(s)}</strong> can read them here. Files are unencrypted.</p>`:''}
+    <div class="actions">
+    ${can('saveDraft')?'<button class="btn primary" id="save-draft" aria-describedby="draft-notice">Save for review</button>':''}
+    <button class="btn" id="copy">Copy draft</button>
+    <button data-go="compare" class="btn">Blind comparison</button></div>
+    <p role="status" id="saved-status"></p>`
+}
+
+function savedItem(d,can){
+  const title=d.original.trim().replace(/\s+/g,' ')
+  const short=title.length>72?title.slice(0,72)+'…':title
+  const date=new Date(d.saved).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
+  return `<details class="handoff panel">
+    <summary><span class="handoff-meta">${d.byOwner?'Owner':'Guest'} · ${esc(date)} · Revision ${d.revision}</span>
+      <strong>${esc(short)}</strong></summary>
+    <div class="handoff-body">
+      <div class="pair">
+        <div><span class="eyebrow">Original draft</span><p>${esc(d.original)}</p></div>
+        <div><span class="eyebrow">Checked version</span><p>${esc(d.checked)||'All words removed.'}</p></div>
+      </div>
+      ${d.edited===null?'':`<div class="manual"><span class="eyebrow">Reviewer edits</span><p>${esc(d.edited)||'All words removed.'}</p></div>`}
+      <div class="actions"><button class="btn" data-reuse="${esc(d.id)}">Use original</button>
+        ${can('removeDraft')?`<button class="btn" data-remove="${esc(d.id)}">Remove draft</button>`:''}</div>
+    </div></details>`
+}
+
+export function savedDrafts(s,can) {
+  const drafts=s.drafts||[]
+  return `<h2 id="saved-title" class="desk-title" tabindex="-1">Saved for review <span class="count">${drafts.length}</span></h2>
+    <p class="desk-note">${drafts.length?`These copies keep the edits from the day you saved them. Use the original to check against today’s preferences.`:`No drafts saved in ${scope(s)} yet.`}</p>
+    ${drafts.map(d=>savedItem(d,can)).join('')}`
+}
+
+function bindSaved(root,{api,toast,state,can},field,result){
+  const list=root.querySelector('#saved-drafts')
+  let drafts=state.drafts||[]
+  const update=next=>{
+    drafts=next
+    list.innerHTML=savedDrafts({...state,drafts},can)
+  }
+  list.onclick=async e=>{
+    const button=e.target.closest('button')
+    if(!button || button.disabled)return
+    const {reuse,remove}=button.dataset
+    const item=drafts.find(d=>d.id===(reuse||remove))
+    if(!item)return
+    if(reuse){
+      if((!result.hidden || (field.value && field.value!==demoText(state))) &&
+         !confirm('Replace the current draft and preview with this saved original?'))return
+      field.value=item.original
+      result.hidden=true
+      field.focus()
+      return
+    }
+    if(!can('removeDraft') || !confirm('Remove this saved draft and its versions for everyone in this audience? This cannot be undone.'))return
+    button.disabled=true
+    try{
+      await api('removeDraft',{id:remove})
+      update(drafts.filter(d=>d.id!==remove))
+      const save=result.querySelector('#save-draft')
+      if(save?.dataset.saved===remove){
+        delete save.dataset.saved
+        save.disabled=false
+        result.querySelector('#saved-status').textContent=''
+      }
+      list.querySelector('#saved-title').focus()
+      toast('Saved draft removed.')
+    }catch(error){toast(error.message)}
+    finally{button.disabled=false}
+  }
+  return item=>update([item,...drafts])
+}
+
+function bindResult(result,{api,toast},text,data,add){
+  const output=result.querySelector('#output')
+  output.value=data.text
+  result.querySelector('#copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(output.value);toast('Draft copied.')}
+    catch{output.select();toast('Text selected. Copy it using your keyboard.')}
+  }
+  const save=result.querySelector('#save-draft')
+  if(!save)return
+  const status=result.querySelector('#saved-status')
+  output.oninput=()=>{delete save.dataset.saved;save.disabled=false;status.textContent=''}
+  save.onclick=async()=>{
+    save.disabled=true
+    output.readOnly=true
+    try{
+      const {draft}=await api('saveDraft',{text,checked:data.text,edited:output.value,revision:data.revision})
+      save.dataset.saved=draft.id
+      add(draft)
+      status.textContent='Saved for review. Reopen it below in this audience’s Draft preview.'
+    }catch(error){save.disabled=false;status.textContent=error.message}
+    finally{output.readOnly=false}
+  }
+}
+
+function bindDraft(root,ctx) {
   const field=root.querySelector('#new-text'), result=root.querySelector('#result')
+  const add=bindSaved(root,ctx,field,result)
   field.oninput=()=>{result.hidden=true}
   root.querySelector('form').onsubmit=async e=>{
     e.preventDefault()
     const text=field.value
-    const data=await api('preview',{text})
-    if(field.value!==text) return
-    const n=data.changes.reduce((a,c)=>a+c.count,0)
-    result.innerHTML=`<h2>${n?`${n} edit${n===1?'':'s'} applied`:state.active.length?'No matching edits':'No approved preferences for this audience yet'}</h2>
-      ${previewResult(text,data)}
-      <label for="output">Your editable version</label>
-      <textarea id="output" rows="4" spellcheck="false" autocomplete="off">${esc(data.text)}</textarea>
-      <div class="actions"><button class="btn primary" id="copy">Copy draft</button>
-      <button data-go="compare" class="btn">Blind comparison</button></div>`
+    const data=await ctx.api('preview',{text})
+    if(field.value!==text)return
+    root.querySelector('#draft-help').textContent=draftHelp(data.approvedCount,ctx.can)
+    root.querySelector('#draft-version').textContent=draftVersion(data.approvedCount,data.revision)
+    result.innerHTML=checkedDraft(text,data,ctx.state,ctx.can)
+    bindResult(result,ctx,text,data,add)
     result.hidden=false
     result.scrollIntoView({block:'nearest'})
-    result.querySelector('#copy').onclick=async()=>{
-      const output=result.querySelector('#output')
-      try{await navigator.clipboard.writeText(output.value);toast('Draft copied.')}
-      catch{output.select();toast('Text selected. Copy it using your keyboard.')}
-    }
   }
 }
 
@@ -137,7 +245,7 @@ async function decide(root,ctx,button){
 }
 export function render(root,ctx){
   const {api,state:s,refresh,toast,can,go}=ctx
-  root.innerHTML=`<div class="desk">${s.route==='edit'?corrections(s):s.route==='review'?review(s,can):draft(s)}</div>`
+  root.innerHTML=`<div class="desk">${s.route==='edit'?corrections(s):s.route==='review'?review(s,can):draft(s,can)}</div>`
   if(s.route==='draft'){bindDraft(root,ctx);return}
   const form=root.querySelector('#correction')
   if(form)form.onsubmit=async e=>{

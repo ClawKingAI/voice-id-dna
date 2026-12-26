@@ -2,35 +2,52 @@
 
 # Voice ID DNA
 
-Keep the way you write. Teach your tools what you keep changing.
+Turn the edits you keep making into a writing guide you control.
 
-Voice ID DNA builds a writing guide from your own posts, chapters, transcripts and messages. It shows how your style shifts with your audience. When you make the same edit twice, it can ask whether that change should guide future drafts.
+You write “Pick them up when you can” in customer emails. Your assistant keeps drafting “at your earliest convenience.” Voice ID DNA spots the correction across different messages, shows the evidence and asks whether to use it next time. You can keep the rule for customer emails and leave your essays alone.
 
-Offline · 33 writing signals · Python 3.10+ · No API keys · You approve every rule
+Local files · 33 writing signals · Four audiences · No API key · Python 3.10+
 
-[Open the app](#open-the-app) · [Try the demo](#try-the-demo) · [Study your writing](#study-your-writing) · [Review changes](docs/desk.md) · [Connect a writing assistant](skills/voice-id-dna/SKILL.md) · [See the evidence](#put-it-to-the-test)
+[Open the app](#open-the-app) · [Watch the weekly review](#what-changes-each-week) · [Try the demo](#try-the-demo) · [Work with an editor](#work-with-an-editor) · [Connect a writing assistant](skills/voice-id-dna/SKILL.md) · [See the evidence](#put-it-to-the-test)
 
 ## Open the app
 
-![The Voice ID DNA studio with a writing signature, four audiences and two proposed changes](media/studio.jpg)
+![Voice ID DNA Studio shows the writing signature for customer messages, four audiences and two proposed changes](media/studio.jpg)
 
-On a Mac, [download the source](https://github.com/ClawKingAI/voice-id-dna/archive/refs/heads/main.zip), unzip it and double-click `Open Voice ID DNA.command`. The launcher builds a local Mac app. The first build needs macOS 13+, Apple’s Command Line Tools and Python 3.10+. The app also uses Python when it runs. For other computers, run `python3 -B -m voiceid.server` and open the one-time local link. [Read the setup guide](docs/studio.md).
+[Download the source](https://github.com/ClawKingAI/voice-id-dna/archive/refs/heads/main.zip) and unzip it.
 
-Start in Demo. Open Weekly review, approve the shorter opening and see the result on a different message. Undo the decision to see what changes back.
+- On a Mac, double-click `Open Voice ID DNA.command`. The launcher builds the local app. The first build requires macOS 13 or later, Apple’s Command Line Tools and Python 3.10+. Keep Python installed to run the app.
+- On other computers, run `python3 -B -m voiceid.server` in the project folder. Open the one-time link on that computer.
+- To explore without installing anything, open `demo/index.html` from the unzipped folder. This short example uses fictional writing and forgets your changes when you reload.
 
-| In Studio | What you can do |
+[Setup and storage guide](docs/studio.md) · [Import formats](docs/imports.md) · [How the measurements work](docs/metrics.md)
+
+### See a correction carry over
+
+In Studio, start in Demo with Customer message selected. Open Weekly review and approve the shorter opening. Studio shows what happens to a different message. Select Undo last approval to see the old wording return.
+
+| What you want to do | Where to start |
 | --- | --- |
-| My writing | Paste original pieces or drop plain text and Markdown files. See your guide, measurements and the passages behind them. |
-| Corrections | Save your draft and your edit. Review repeated changes and exceptions before approving any preference. |
-| Draft preview | Apply the approved wording to a fresh draft. Read the original and edited versions side by side. |
-| Team access | Give a trusted local reviewer a temporary code. Staff submit edits, editors recommend changes, and creators and executives can approve them. |
-| Blind comparison | Choose A, B, equally good or neither. Edit each version and record whether you would publish it before learning which is which. |
+| Study your own writing | In My writing, paste individual pieces or drop text and Markdown files. Writing profile shows the source passages, measurements and exportable guide. |
+| Teach a recurring edit | Save the original and your revision in Corrections. Weekly review shows repeated changes and exceptions before you decide. |
+| Check a new message | Draft preview applies approved wording. Save for review keeps the original, the checked text and any edits you make. |
+| Choose between two drafts | Blind comparison hides the names until you choose A, B, equally good or neither. Edit each draft and record whether you would publish it. |
 
-Studio keeps both workspaces on this computer in unencrypted files. Every invited reviewer can read both workspaces. Shared folders, synced downloads and backups can expose copies. Check Privacy & storage before importing unpublished writing. Studio has no cloud account, remote collaboration or automatic publishing.
+Before importing unpublished writing, open Privacy & storage and choose Show folder location. Studio stores unencrypted files locally. Anyone with access to the files can read them. Keep the folder, exports and backups off shared drives.
+
+## Work with an editor
+
+A staff member can review a board memo without opening your essays. In Team access, select a workspace, an audience and a role. Each invitation covers that one audience on this computer. Staff can check a draft and save their edits. Editors can also recommend changes. Creators and executives can approve and undo them.
+
+![The owner opens a saved customer note and compares the original, the wording after two approved changes and the reviewer’s own edit](media/handoff.jpg)
+
+In this example, two preferences shorten the message. The reviewer adds the pickup location. Studio keeps the reviewer’s addition separate from the rules a writer approved.
+
+[Share one audience](docs/studio.md#share-one-audience) · [Reopen a saved draft](docs/studio.md#reopen-a-saved-draft) · [Remove one sample](docs/studio.md#remove-one-sample)
 
 ## What changes each week
 
-A studio owner cuts “We’re excited to announce” from three customer emails. On Monday, the review desk shows those edits and any exceptions. Approve the suggestion and the next customer draft flags the phrase. It stays out of essays and board memos.
+A studio owner cuts “We’re excited to announce” from three customer emails. Studio checks for changes on Mondays at 9 a.m. local time while open, or when you return. The review desk shows the edits and any exceptions. Approve the suggestion and the next customer draft flags the phrase. It stays out of essays and board memos.
 
 [![Three corrections become a proposed rule. The writer decides.](media/learning-from-edits.gif)](media/learning-from-edits.mp4)
 
@@ -40,7 +57,7 @@ The review looks at revisions you record locally. It checks suggestions against 
 
 ## Try the demo
 
-Open [demo/index.html](demo/index.html) from your local copy. Switch between four audiences. Approve a change and see how it affects the next customer draft. Undo it or reset the example. The browser example uses fictional writing and saves nothing. GitHub shows the source of HTML files.
+Open [demo/index.html](demo/index.html) from your local copy. Switch between four audiences. Approve a change and see how it affects the next customer draft. Undo it or reset the example. On GitHub, the link shows the HTML source.
 
 For the real analysis and a saved review, run these commands from the project folder. The first command creates a new folder. To repeat it with other data, choose a fresh destination with `--out`.
 

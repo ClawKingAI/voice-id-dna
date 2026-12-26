@@ -179,6 +179,8 @@ def preview(desk: Path, text: str) -> dict:
             or len(text.encode("utf-8")) > 256 * 1024):
         raise ValueError("Enter a plain text draft of up to 256 KiB.")
     with weekly.locked(desk):
-        latest = weekly._latest(weekly._load(desk, desk.name))
-        active = feedback._approved(latest["policy"], desk.name)
-    return _substitute(text, active) if active else {"text": text, "changes": []}
+        snapshot = weekly._load(desk, desk.name)
+        active = feedback._approved(weekly._latest(snapshot)["policy"], desk.name)
+        revision = len(snapshot["history"])
+    result = _substitute(text, active) if active else {"text": text, "changes": []}
+    return dict(result, revision=revision, approvedCount=len(active))

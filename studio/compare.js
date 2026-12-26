@@ -36,10 +36,10 @@ function queue(ctx, item) {
 
 function createView({state, can}) {
   if (!can('compare')) return `<section class="ab-block panel">
-    <h2>No drafts to review here yet</h2><p>Choose another audience or return when a teammate adds a pair.</p></section>`;
+    <h2>No drafts to review here yet</h2><p>Return when a teammate adds a pair for this audience.</p></section>`;
   return `<form class="panel ab-block ab-setup" autocomplete="off" spellcheck="false">
     <h2>Set up a comparison</h2>
-    <p>${state.demo ? 'Use fictional text in this demo. ' : ''}Everyone in this workspace can read the brief and drafts.
+    <p>${state.demo ? 'Use fictional text in this demo. ' : ''}Anyone with access to this audience can read the brief and drafts.
       Remove identifying details. Your own vote stays separate.</p>
     <label for="ab-brief">Shared brief</label>
     <textarea name="brief" id="ab-brief" rows="2" maxlength="1500" required

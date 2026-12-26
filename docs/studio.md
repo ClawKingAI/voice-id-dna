@@ -38,7 +38,38 @@ Files are stored locally and are not encrypted by the studio.
 
 The example and writing workspaces use separate subfolders. Save exports outside shared or synced folders. Removing the app leaves the data in place. Erasing a workspace does not delete previous exports or independent backups.
 
-Use Team access only with someone you trust to see both workspaces. Give them the plain local address and a private, single-use code. On Mac, **File > Copy Local Studio Address** copies the address without the owner’s sign-in code. The recipient uses a separate browser profile on the same computer while the studio is open. A code expires after 15 minutes. Sessions expire after eight hours or when the server closes. Role permissions apply inside the studio. Anyone with access to your unlocked computer or local files may have broader access.
+Use Show folder location to see the folder on your device. On Mac, select the folder in Finder and check Get Info, then Sharing & Permissions. Remember that a file sync service may copy a local folder to another device.
+
+## Share one audience
+
+For a rehearsal, choose Demo, Executive memo and Staff. That invitation lets a reviewer see the fictional memos. It grants no access to My writing or other audiences. The guest sees the chosen audience as soon as the code is redeemed.
+
+![The owner can check an invitation’s role, workspace and audience and revoke a single active reviewer](../media/team.jpg)
+
+1. Open Team access. Enter a distinct display name and select one workspace and one audience. Review the permission summary before you create the invitation.
+2. Share the local address and the one-time code privately. On Mac, File > Copy Local Studio Address copies the address without your owner code. The reviewer uses a separate browser profile on the same computer while Studio is open.
+3. Use Refresh list to check for an active session. Revoke beside a name cancels that invitation or ends that individual session. It leaves saved edits and votes in place.
+
+| Role | What it allows inside the selected audience |
+| --- | --- |
+| Staff | Read samples, drafts and history. Check and save drafts, submit corrections and vote in blind comparisons. |
+| Editor | Staff actions plus importing samples, starting comparisons, checking proposals and recommending decisions. |
+| Creator or Executive | Editor actions plus approving, rejecting, deferring and undoing changes. |
+| Owner | All audiences in both workspaces. Only the owner can manage invitations, remove samples or saved drafts, reset Demo or erase My writing. |
+
+A code expires after 15 minutes. Sessions expire after eight hours or when the server closes. Resetting Demo or erasing My writing ends guest sessions and invalidates unused invitations for that workspace. Existing downloads, backups and copies that a reviewer already saw remain outside Studio’s control. Use a trusted computer. Studio roles cannot limit what someone can read directly through your operating system account.
+
+## Reopen a saved draft
+
+In Draft preview, choose Apply approved edits. Edit the result if needed. A preview is temporary until you choose Save for review. Anyone invited to this same audience in this workspace can read the saved versions. No message is sent and no rule changes.
+
+The owner can open Draft preview in the same audience and expand the entry under Saved for review. Use original puts the old draft back in the editor so you can check it against today’s rules. If a rule changed while you were editing, keep a copy of your own changes before running the preview again.
+
+Each audience holds up to 20 saved drafts or 2 MiB, whichever comes first. When full, the owner can select Remove draft and confirm. The studio keeps existing drafts until they are removed or the workspace is cleared.
+
+## Remove one sample
+
+In Writing profile, choose the passage under Source writing. Read the full text if needed, then choose Remove this sample. Check the audience and confirm. Studio recalculates that profile from the remaining pieces. Corrections, saved drafts, other audiences, previous exports and backups remain separate.
 
 ## Check a Mac build without opening a window
 

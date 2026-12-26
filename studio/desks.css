@@ -30,3 +30,16 @@
 .desk .fields{gap:14px}.desk .actions{gap:7px}.desk .btn{font-size:13px;padding:9px 13px}
 .desk .eyebrow{font-size:10px}.desk h2{font-size:21px}.desk .count{font-size:11px}
 .desk .review-top p{font-size:14px}}
+.desk #saved-status:not(:empty){margin-bottom:0;font-weight:600;color:var(--ink)}
+.desk .handoff{overflow:hidden}
+.desk .handoff summary{display:block;position:relative;width:100%;padding:16px 48px 16px 20px;background:var(--white);border:0;border-radius:0}
+.desk .handoff summary::-webkit-details-marker{display:none}
+.desk .handoff summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:22px}
+.desk .handoff[open] summary::after{content:"−"}
+.desk .handoff summary:focus-visible{outline-offset:-4px}
+.desk .handoff summary:hover,.desk .handoff[open] summary{background:#f2efff}
+.desk .handoff summary strong{display:block;font:normal 18px/1.4 var(--serif)}
+.desk .handoff-meta{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.desk .handoff-body{padding:0 18px 18px}
+.desk .manual{margin-top:16px;padding:18px;background:#eeffcf;border-radius:12px}
+.desk .manual p{white-space:pre-wrap;font:normal 19px/1.52 var(--serif)}
