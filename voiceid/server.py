@@ -207,7 +207,7 @@ def make_server(home, port):
     assets = ROOT / "studio"
     server.files = {"/"+page: assets / "index.html" for page in ROUTES}
     server.files["/media/mark.svg"] = ROOT / "media/mark.svg"
-    for name in ("main.js", "visual.js", "base.css", "profile.css", "profile.js",
+    for name in ("main.js", "start.js", "visual.js", "base.css", "profile.css", "profile.js",
                  "desks.js", "desks.css", "compare.js", "compare.css", "team.js", "team.css"):
         server.files["/studio/"+name] = assets / name
     return server

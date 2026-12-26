@@ -1,4 +1,5 @@
 import {icon,esc,signature,highlight,initialScope,workspaceControls,reviewPrompt} from './visual.js'
+import {agentStart,bindStart} from './start.js'
 import {render as desk} from './desks.js'
 import {render as profile} from './profile.js'
 import {render as team} from './team.js'
@@ -189,12 +190,13 @@ function home(root,{state:s,can}) {
       <button class="btn primary" data-go="${head||s.dirty?'review':active.length?'draft':'edit'}">${head?'View suggestions':!s.dirty&&active.length?'Try a new draft':prompt.label}</button>
       <button class="btn" data-go="${head||s.dirty?'edit':'review'}">${head||s.dirty?'Corrections':'Weekly review'}</button>
     </div></section>`
-  root.innerHTML=hero+`<div class="overview">${desk}<div class="audiences panel">
+  root.innerHTML=agentStart(s)+hero+`<div class="overview">${desk}<div class="audiences panel">
     <div class="row"><h2>${contexts.length===1?'Shared audience':'Audiences'}</h2><span class="eyebrow">Samples</span></div>
     ${contexts.map(c=>`<button data-context="${c.id}" aria-pressed="${register===c.id}">
       <span>${audience[c.id]}</span><span class="bars" aria-hidden="true">${histogram(c)}</span><strong>${c.count}</strong></button>`).join('')}
     <p>${contexts.length===1?'Your invitation covers this audience only.':'Each audience has its own profile and editing preferences.'}</p></div></div>
     <div class="tip">${icon('privacy')}<span>${s.user.role!=='owner'?'This is a shared audience. The owner and others invited to it can read saved work.':s.demo?'The demo uses fictional writing. Choose My writing for your own samples.':'Files stay on this device. Local copies are unencrypted.'}</span></div>`
+  bindStart(root)
   root.querySelector('[aria-pressed=true][data-context]').onclick=e=>{e.stopPropagation();go('profile')}
 }
 function histogram(c) {

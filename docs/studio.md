@@ -1,6 +1,10 @@
 # Open Voice ID DNA
 
-The studio runs on one computer. Start with the example workspace to see how a correction changes a new draft without importing your own writing.
+If you want your AI agent to write a first draft, [start with this prompt](../README.md#start-with-your-ai-agent). You can also choose Copy agent prompt at the top of the owner's Overview. It copies instructions only. Paste them into an agent that can run local commands.
+
+Studio is the optional place to inspect those patterns, compare two drafts and approve corrections. Start in Demo to try a change without importing your own writing.
+
+If you already imported your samples, choose My writing, select an audience, open Writing profile and choose Download profile JSON. Give your agent the local file path and ask it to follow [the setup guide](../START-HERE.md) with this existing profile. The export is a snapshot. The agent does not receive your future edits automatically.
 
 ## On a Mac
 

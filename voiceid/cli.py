@@ -14,6 +14,7 @@ def _arguments(argv):
     p=argparse.ArgumentParser(prog='voiceid',description='Study writing. Review drafts. Learn from approved edits.')
     sub=p.add_subparsers(dest='action',required=True)
     titles={'demo':'Try the fictional studio','build':'Make a local profile','check':'Review a draft',
+            'skill':'Export a private writing skill for an agent',
             'brief':'Create a writing brief','learn':'Propose preferences from edit pairs',
             'correct':'Save one correction','weekly':'Run a learning cycle','review':'Vote on every proposed change',
             'desk':'Open the interactive editor','rollback':'Revert the last approval',
@@ -22,6 +23,9 @@ def _arguments(argv):
         q=sub.add_parser(name,help=title,description=title)
         if name in ('build','learn'):
             q.add_argument('input',type=Path)
+        if name=='skill':
+            q.add_argument('profile',type=Path)
+            q.add_argument('--home',type=Path,help='Include approved wording from this review desk')
         if name in ('check','brief'):
             q.add_argument('profile',type=Path)
             g=q.add_mutually_exclusive_group()
@@ -37,7 +41,7 @@ def _arguments(argv):
             q.add_argument('home',type=Path)
         if name not in ('demo','review','rollback'):
             q.add_argument('--register',default='general')
-        if name in ('demo','build','schedule','learn','brief'):
+        if name in ('demo','build','schedule','learn','brief','skill'):
             q.add_argument('--out',type=Path,required=name not in ('demo','brief'),
                            default=Path('private/demo') if name=='demo' else None)
         _special(q,name)
@@ -162,6 +166,9 @@ def _demo(out):
 
 
 def _dispatch(a):
+    if a.action=='skill':
+        from .skill_export import export
+        return export(a.profile,a.register,a.out,a.home)
     if a.action=='build':
         return _build(a.input,a.out,register=a.register,author=a.author,speaker=a.speaker)
     if a.action=='learn':

@@ -47,3 +47,11 @@ December 25, 2026. Improve the public repository from the visitor findings. Keep
 The local checks used fictional writing in separate staff and owner sessions. The staff session opened only its invited audience and saved a checked message with a manual edit. The owner retrieved all three versions and revoked that session. A separate run confirmed that resetting the demo ended guest access. Removing a single example after testing Cancel left the other seven samples and the saved draft intact after reloading. The automated checks cover pending invitations, permissions, unrelated workspaces, stale selections and saving a rechecked draft after approval rules change. These checks do not change any original visitor outcome.
 
 The suite passed 203 Python tests, 45 JavaScript tests and two motion tests. The local Mac build passed the sign-in and resource check. Visible native dialogs, real calendar execution and the effect of these changes on future visitor outcomes remain open.
+
+## Start with an agent · LOCAL CHECKS PASSED
+
+December 25, 2026. A visitor should be able to share the repository with a local AI agent, turn selected writing into a personal skill, and try it on a draft. Put the starting prompt first. Explain when Studio helps and let the owner copy the same prompt there. Keep personal work outside version control. Check the published handoff with fictional writing, including a reuse attempt. No deadline specified.
+
+A fresh agent followed the README with the fictional example and built a reusable skill from eight customer messages. A second agent received only the skill path and a different brief. It used the linked guide and wrote a new customer email. No Studio session was needed for either agent. The seven-word first trial was too short to evaluate style. This exercise demonstrates the workflow, not writer preference or automatic skill discovery.
+
+The owner prompt opened and closed in the browser at 1440, 390 and 320 pixels. The 390-pixel copy action reported success and a separate simulated clipboard denial exercised the manual fallback. The existing review and import paths remained available. The Mac bundle served its local resources and passed a temporary sign-in check. The suite passed 209 Python tests, 49 JavaScript tests and two motion tests. Automatic installation and cross-provider behavior remain untested.

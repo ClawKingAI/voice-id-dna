@@ -163,3 +163,22 @@ del{background-color:#efeaff;text-decoration-thickness:1px;text-decoration-color
   .shared-scope{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}
   .shared-scope span{font-size:12px;border:0}
 }
+
+/* A reusable prompt for the owner. Guests only see their assigned work. */
+.start{margin:0 0 23px;padding:0 0 0 17px;border-left:4px solid var(--iris)}
+.start-row{display:flex;gap:22px;align-items:center;justify-content:space-between}
+.start h2{font-size:20px}
+.start p{color:#494d59;max-width:61ch;margin-top:6px;font-size:14px;line-height:1.48}
+.start .actions{flex-shrink:0}
+#agent-details textarea{margin:14px 0 7px;line-height:1.5;font-size:15px;overflow-wrap:anywhere;resize:vertical}
+#agent-status:not(:empty){margin-top:10px;color:#4b3c82;font-size:14px;font-weight:550}
+@media(max-width:1120px){
+ .start-row{align-items:flex-start;flex-direction:column;gap:12px}
+ .start p{max-width:74ch}
+}
+@media(max-width:560px){
+ .start{padding-left:12px;margin-bottom:18px}
+ .start .btn{padding:9px 11px;font-size:13px}
+ .start .actions{gap:6px}
+ #agent-details textarea{height:16em;font-size:16px}
+}

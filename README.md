@@ -1,18 +1,42 @@
-![Voice ID DNA. Your writing, in focus.](media/cover.png)
-
 # Voice ID DNA
 
-Turn the edits you keep making into a writing guide you control.
+Give your AI agent a few things you wrote. It builds a reusable writing skill from your examples and uses it to draft something new in your voice.
 
-You write “Pick them up when you can” in customer emails. Your assistant keeps drafting “at your earliest convenience.” Voice ID DNA spots the correction across different messages, shows the evidence and asks whether to use it next time. You can keep the rule for customer emails and leave your essays alone.
+## Start with your AI agent
 
-Local files · 33 writing signals · Four audiences · No API key · Python 3.10+
+Copy this into Codex, Claude Code or another agent that can work with files on your computer. You can leave the app closed.
 
-[Open the app](#open-the-app) · [Watch the weekly review](#what-changes-each-week) · [Try the demo](#try-the-demo) · [Work with an editor](#work-with-an-editor) · [Connect a writing assistant](skills/voice-id-dna/SKILL.md) · [See the evidence](#put-it-to-the-test)
+```text
+Use https://github.com/ClawKingAI/voice-id-dna and follow START-HERE.md.
+Ask what I write and which local samples or profile to use.
+Build my reusable writing skill privately on this computer.
+Use it to draft one piece, show me where you saved it,
+and tell me how to use it again. Keep my samples out of chat and Git.
+```
+
+Your agent will ask which writing to use. Try a few posts you wrote yourself, or say “try the demo” to use fictional examples. The local analyzer needs Python 3.10 or later.
+
+Your agent writes a first draft and saves a private folder called `my-writing-voice`. Keep the two files inside it together. `SKILL.md` tells your agent how to write for you. `references/voice.md` holds the patterns measured from your examples.
+
+**Next time**, point your agent to the saved skill and say “Use my writing skill to turn these notes into a post.”
+
+The analyzer runs locally. Your agent may use a cloud model. Keep sensitive originals out of chat and check what your agent shares before giving it file access.
+
+[Instructions for the agent](START-HERE.md) · [Choose writing samples](docs/imports.md) · [Try the demo](#try-the-demo) · [See the evidence](#put-it-to-the-test)
+
+![Voice ID DNA. Your writing, in focus.](media/cover.png)
+
+## When to open Studio
+
+Already writing with an agent? Keep using it. Open Studio when you want to see what the analysis found, compare two drafts without knowing which is which, or decide which corrections should stick.
+
+For example, your assistant keeps writing “at your earliest convenience.” You keep changing it to “when you can.” Studio can show the repeated edit and let you approve it for customer emails while leaving essays alone. To reuse approved changes in a personal skill, ask your agent to rebuild it with the approved review folder. The two tools do not automatically sync.
+
+[Open Studio](#open-the-app) · [Watch the weekly review](#what-changes-each-week) · [Work with an editor](#work-with-an-editor) · [Explore 33 writing signals](docs/metrics.md)
 
 ## Open the app
 
-![Voice ID DNA Studio shows the writing signature for customer messages, four audiences and two proposed changes](media/studio.jpg)
+![Studio shows the copyable agent prompt, a customer writing profile and two changes awaiting review](media/studio.jpg)
 
 [Download the source](https://github.com/ClawKingAI/voice-id-dna/archive/refs/heads/main.zip) and unzip it.
 
