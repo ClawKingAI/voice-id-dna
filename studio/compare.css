@@ -1,0 +1,181 @@
+/* Equal visual weight for both sides. Keep the accent for the saved choice. */
+.ab {
+  container: comparison / inline-size;
+  --ab-pad: clamp(18px, 2.2vw, 30px);
+  --ab-gap: clamp(14px, 1.6vw, 22px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.ab [hidden] { display: none; }
+.ab .ab-block { min-width: 0; padding: var(--ab-pad); }
+.ab h2, .ab h3 { margin: 0; line-height: 1.2; }
+.ab h2 { font-size: 1.35rem; letter-spacing: -.03em; }
+.ab h3 { font-size: 1.05rem; }
+.ab p { margin: 0; font-size: .95rem; line-height: 1.55; }
+.ab small { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.ab fieldset, .ab legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ab label, .ab legend { display: block; font-size: .93rem; font-weight: 650; }
+.ab legend { margin-bottom: 10px; }
+.ab .btn { max-width: 100%; white-space: normal; min-height: 44px; }
+.ab .ab-row, .ab .ab-actions, .ab .ab-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ab .ab-row { justify-content: space-between; }
+.ab .ab-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ab-gap);
+  min-width: 0;
+}
+.ab .ab-tools { margin: 0 0 var(--ab-gap); }
+.ab .ab-queue { display: flex; align-items: center; flex: 1 1 345px; min-width: 0; gap: 12px; }
+.ab .ab-queue label { flex-shrink: 0; font-size: .86rem; }
+.ab .ab-tools p { flex: 1 1 320px; }
+.ab :is(select, textarea, input[type=text]) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--muted);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  line-height: 1.55;
+  background-color: var(--white);
+}
+.ab select { text-overflow: ellipsis; }
+.ab textarea { resize: vertical; min-height: 5rem; }
+.ab label + :is(input, textarea) { margin-top: 8px; }
+.ab :is(input, button, textarea, summary, select):focus-visible,
+.ab .ab-options input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--iris);
+}
+.ab .ab-options { align-items: stretch; gap: 7px; }
+.ab .ab-options label { display: flex; position: relative; cursor: pointer; }
+.ab .ab-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.ab .ab-options span {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--muted);
+  border-radius: 9px;
+  font-size: .9rem;
+  line-height: 1.3;
+  text-align: center;
+  background-color: var(--white);
+}
+.ab .ab-options label:hover span { background-color: var(--paper); border-color: var(--ink); }
+.ab .ab-options input:checked + span {
+  color: var(--white);
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+.ab .ab-error:empty { display: none; }
+.ab .ab-error:not(:empty) {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--ink);
+  background-color: var(--paper);
+  font-weight: 650;
+}
+.ab .ab-global:not(:empty) { margin: 0 0 14px; background-color: var(--white); }
+.ab .ab-setup p { margin: 10px 0 0; max-width: 78ch; }
+.ab .ab-setup :is(fieldset, label[for]), .ab .ab-decision label[for] { margin-top: 20px; }
+.ab .ab-setup .ab-columns label:first-child { margin-top: 0; }
+.ab footer { padding-top: 18px; margin-top: 22px; border-top: 1px solid var(--line); }
+.ab .ab-brief {
+  border-top: 2px solid var(--ink);
+  padding: 18px 0 0;
+  margin: 0 0 14px;
+}
+.ab .ab-brief p {
+  font: 1.55rem/1.28 var(--serif);
+  letter-spacing: -.02em;
+  max-width: 66ch;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.ab .ab-instructions { margin-bottom: 18px; }
+.ab .ab-sheet .ab-restore { font-size: .83rem; padding: 8px 12px; }
+.ab .ab-sheet textarea {
+  min-height: 11rem;
+  margin: 14px 0 20px;
+  font: 1.13rem/1.55 var(--serif);
+}
+.ab .ab-sheet .ab-options label { flex: 1 1 auto; }
+.ab .ab-sheet .ab-options span { padding: 8px 10px; }
+.ab .ab-decision, .ab .ab-tally { margin-top: var(--ab-gap); }
+.ab .ab-decision legend { font-size: 1.15rem; line-height: 1.35; letter-spacing: -.02em; }
+.ab .ab-check { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; margin-top: 12px; }
+.ab .ab-check input { width: 20px; height: 20px; flex: none; accent-color: var(--ink); margin: 0; }
+.ab .ab-result { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+.ab .ab-result > .ab-row h2 { font-size: 1.5rem; }
+.ab .ab-result > p { margin: 15px 0; }
+.ab .ab-result .ab-reason { white-space: pre-wrap; }
+.ab .ab-answer { font-size: .87rem; }
+.ab .ab-chosen { background-color: var(--lime); padding: 5px 10px; border-radius: 6px; }
+.ab .ab-result .ab-sheet h2 { margin-top: 18px; }
+.ab .ab-effort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  border-block: 1px solid var(--line);
+  margin: 14px 0 10px;
+  padding: 14px 0;
+}
+.ab .ab-effort b { display: block; font: 1.9rem/1.25 var(--serif); font-variant-numeric: tabular-nums; }
+.ab .ab-copy { margin-top: 18px; white-space: pre-wrap; font: 1.1rem/1.55 var(--serif); }
+.ab details { margin-top: 16px; }
+.ab summary {
+  width: fit-content;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--muted);
+  font-size: .9rem;
+  cursor: pointer;
+}
+.ab summary:hover { background: var(--paper); }
+.ab .ab-tally > :not(:first-child) { display: block; margin-top: 14px; }
+.ab .ab-tally > .ab-columns { display: grid; }
+.ab .ab-tally .ab-columns p { margin: 6px 0; }
+@container comparison (max-width: 710px) {
+  .ab .ab-columns { grid-template-columns: minmax(0, 1fr); }
+  .ab .ab-queue { flex-wrap: wrap; gap: 8px; }
+  .ab .ab-sheet textarea { min-height: 10rem; }
+  .ab .ab-brief p { font-size: 1.35rem; }
+  .ab .ab-setup .ab-columns { row-gap: 24px; }
+  .ab .ab-actions { width: 100%; }
+  .ab .ab-actions .btn { flex: 1 1 auto; }
+}
+@container comparison (max-width: 460px) {
+  .ab .ab-block { padding: 16px; }
+  .ab .ab-decision .ab-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ab .ab-options span { padding-inline: 8px; }
+  .ab .ab-mode .ab-options label { flex: 1 1 100%; }
+  .ab footer .btn { width: 100%; }
+}
+@media (forced-colors: active) {
+  .ab .ab-options input:checked + span { outline: 3px solid Highlight; outline-offset: -4px; }
+}

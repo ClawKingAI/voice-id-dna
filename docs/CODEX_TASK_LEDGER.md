@@ -17,3 +17,19 @@ December 25, 2026. Added a local four-audience demonstration, individual defer c
 ## Release checks · December 25, 2026
 
 The owner switched the repository to public. Personal writing, review records and private profiles stay on the writer’s machine. The local release passed 130 Python tests, four demo script tests with simulated page elements and two motion tests. Eight scripted command-line journeys covered import, context separation, correction, rollback and evaluation. The weekly runner produced a successful status file on a manual launch. Its first calendar run, browser journeys, desktop and mobile presentation, and human preference study remain open.
+
+## Public repository visitor test · OPEN
+
+December 25, 2026. No deadline specified. Test first visits to the published repository across eight distinct fictional desktop and mobile personas. Native summary at release 6982962 showed zero recorded runs, clicks or captures. Access to the existing GitHub tab was denied by browser policy. Keep browser recording, element-level screenshots, heatmap, report export and visual verification open. Keep test artifacts outside the repository.
+
+## Dedicated browser testing · December 25, 2026
+
+The owner authorized isolated background browser launches for this study only. Four testers recorded eight independent journeys against the local checkout of 6982962. All eight reached their assigned documentation or demo goals. Verified 22 grouped findings with screenshots, 39 page map views and eight persona summaries in the native export. Three superseded captures with incorrect anchors were retained separately. The recorder classified 20 scroll gestures as dead clicks and omitted standalone clicks for 14 document changes. Review the action logs alongside maps. The GitHub website itself remains untested. No website login, actual manuscripts or private review data were used. Keep the report and browser evidence local.
+
+## Visual studio · OPEN
+
+December 25, 2026. No deadline specified. Deliver the five requested visitor improvements. Build an actual app with a Mac launcher, plain-language storage and sharing controls, a complete correction-to-new-draft path, distinct enforced local roles and blind decisions with edit measures and publication intent. Keep personal writing on the Mac. Publish source and fictional material to the existing public repository. Repeat all eight isolated visitor journeys on that release, preserving the native report and visual evidence outside version control.
+
+### Studio implementation and local checks
+
+Implemented local sign-in, the visual studio, a Mac launcher and separate demo and writing folders. The local interface loaded at desktop and phone widths. A pasted fictional sample produced an 18-word profile that persisted on reload. An approval transformed a different customer message. A temporary editor invitation was revoked in the interface. Server tests cover role enforcement, rollback, storage isolation, weekly preparation with an injected Monday and comparison voting. The bundled Mac runtime smoke check does not exercise a visible native window or system dialogs. Follow up with the eight-persona study against a fresh release checkout. Keep private recordings and aggregate evidence outside this repository.

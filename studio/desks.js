@@ -1,0 +1,175 @@
+import {esc, highlight, icon} from './visual.js'
+
+const example = "We're excited to announce your speckled pitcher is ready. Pick it up at your earliest convenience."
+const local = s => s.demo ? 'Use fictional writing in the demo.' : 'Edits are saved unencrypted on this device.'
+const note = s => `<p class="desk-note">${local(s)} Everyone with studio access can read saved work.</p>`
+const pair = (edit,rule) => `<div class="pair">
+  <div><span class="eyebrow">Original draft</span><p>${highlight(edit.before,rule?.old)}</p></div>
+  <div><span class="eyebrow">Your correction</span><p>${esc(edit.after)}</p></div></div>`
+const ruleName=r=>r.new?`Prefer “${esc(r.new)}” to “${esc(r.old)}”`:`Remove “${esc(r.old)}”`
+const demoText=s=>s.demo && s.register==='customer'?example:''
+const unique=edits=>edits.filter((e,i)=>i===edits.findIndex(x=>x.before===e.before && x.after===e.after))
+const previewResult=(text,data)=>`<div class="pair">
+  <div><span class="eyebrow">New original</span><p>${highlight(text,data.changes[0]?.old)}</p></div>
+  <div><span class="eyebrow">With approved edits</span><p>${esc(data.text)||'All words removed. Review this preference.'}</p></div></div>`
+
+function corrections(s) {
+  const list=unique(s.edits).reverse()
+  return `<form class="panel box" id="correction" autocomplete="off" spellcheck="false">
+    <h2>Teach one change</h2>
+    <p>Save the same edit in two distinct passages to propose a preference. A person reviews it before it takes effect.</p>${note(s)}
+    <div class="pair fields">
+    <label for="before">Original draft<textarea id="before" rows="5" required placeholder="Paste the passage you changed."></textarea></label>
+    <label for="after">Your correction<textarea id="after" rows="5" required placeholder="Write the version you would send."></textarea></label></div>
+    <div class="actions"><button class="btn primary" type="submit">Save correction</button>
+      ${s.demo?'<button type="button" id="sample" class="btn">Fill example</button>':''}
+      <button class="btn" type="button" data-go="review">Weekly review</button></div></form>
+    <h2 class="desk-title">Saved corrections <span class="count">${list.length}</span></h2>
+    ${list.slice(0,50).map(e=>`<div class="panel box saved">${pair(e)}</div>`).join('')||'<p>No edits for this audience yet.</p>'}
+    ${list.length>50?'<p>Showing the latest 50 distinct pairs.</p>':''}`
+}
+
+function exampleEdit(s){
+  const n=unique(s.edits).length
+  const topic=['the cobalt vase','the serving tray','the striped cup','the blue planter'][n%4]
+  const time=n>=4?' on order '+(n+10):''
+  return [`We’re happy to share ${topic}${time} is in stock.`,`The ${topic.slice(4)}${time} is in stock.`]
+}
+
+function rulePanel(s,r,i,can){
+  const evidence=r.evidence.map(n=>s.edits.find(e=>e.line===n)).filter(Boolean)
+  const conflicts=r.conflicts.map(n=>s.edits.find(e=>e.line===n)).filter(Boolean)
+  const direct=can('review')
+  const decisions=direct?['Approve','Defer','Reject']:can('advise')?['Approve','Reject']:[]
+  const advice=s.advice.filter(a=>a.id===r.id)
+  const labels={approve:'approval',reject:'rejection',defer:'deferral'}
+  return `<article class="box panel suggestion" id="rule-${r.id}">
+    <div class="row"><span class="eyebrow">${r.deferred?'Deferred':'Proposed preference'} · ${String(i+1).padStart(2,'0')}</span>
+    <span class="count">${r.support} distinct edits</span></div><h2>${ruleName(r)}</h2>
+    ${evidence.length?pair(evidence[0],r):''}
+    ${evidence.length>1?`<details><summary>See ${evidence.length-1} more example${evidence.length>2?'s':''}</summary>
+      ${evidence.slice(1).map(e=>pair(e,r)).join('')}</details>`:''}
+    ${conflicts.length?`<h3>Approval blocked by a saved exception</h3>${conflicts.map(e=>pair(e,r)).join('')}`:''}
+    ${advice.map(a=>`<p>${esc(a.name)} recommends ${labels[a.decision]}.</p>`).join('')}
+    <div class="actions">${decisions.map((d,j)=>`<button id="${d.toLowerCase()}-${r.id}" data-choice="${d.toLowerCase()}" data-id="${r.id}"
+       ${!j&&r.conflicts.length?'disabled':''} class="btn ${j?'':'primary'}">${direct?d:'Recommend '+labels[d.toLowerCase()]}</button>`).join('')}
+       ${!decisions.length?'Only editors and approvers can review these suggestions.':''}</div></article>`
+}
+function review(s,can) {
+  const pending=s.queue.slice().sort((a,b)=>Number(a.deferred)-Number(b.deferred))
+  return `<div class="row review-top"><p>${s.demo?'Demo edits stay separate from your writing.':'Studio checks every Monday at 9 am local time while open, or when you return.'}
+      Only approved wording changes the next preview.</p>
+    ${can('refresh')?'<button class="btn" id="scan">Run review now</button>':''}</div>
+    <div id="try-new"></div>
+    ${pending.map((r,i)=>rulePanel(s,r,i,can)).join('')||`<section class="panel box"><h2>${s.dirty?'New edits to check':'No pending suggestions'}</h2>
+    <p>${s.dirty?'Run a review to look for repeated changes.':'A suggestion needs the same change in at least two different corrections.'}</p>
+    <button class="btn" data-go="edit">Record a correction</button></section>`}
+    <section class="panel box active"><div class="row"><h2>Approved preferences</h2><span class="eyebrow">Revision ${s.revision}</span></div>
+    ${s.active.map(r=>`<p class="accepted">${icon('check')}${ruleName(r)} ${r.conflicts.length?' · Conflict with a saved final. Check before use.':''}</p>`).join('')||
+      '<p>None active for this audience.</p>'}
+    <div class="actions"><button class="btn primary" data-go="draft">Try a new draft</button>
+    ${s.canUndo&&can('undo')?'<button class="btn" id="undo">Undo last approval</button>':''}</div></section>`
+}
+
+function draft(s){
+  return `<section class="panel box"><h2>Try a new draft</h2>
+    <p>${s.active.length?'Preview the effect of approved edits on a different piece. Check names, facts and quotations before using the result.':'No preferences are active here. Approve a suggestion in Weekly review to change the preview.'}</p>
+    <form id="preview" autocomplete="off" spellcheck="false">
+      <label for="new-text">Draft to check</label>
+      <textarea required id="new-text" rows="5" placeholder="Paste a fresh draft here.">${esc(demoText(s))}</textarea>
+      <p class="desk-note">Preview text stays on this device and isn’t saved by Studio.</p>
+      <div class="actions"><button class="btn primary" type="submit">Apply approved edits</button>
+      <button type="button" class="btn" data-go="review">Weekly review</button></div>
+    </form></section>
+    <section id="result" class="panel box" aria-live="polite" hidden></section>
+    <div class="tip">${icon('profile')}<span>${s.active.length} approved · Revision ${s.revision}. Each audience has a separate set of preferences.</span></div>`
+}
+
+function bindDraft(root,{api,toast}) {
+  const field=root.querySelector('#new-text'), result=root.querySelector('#result')
+  field.oninput=()=>{result.hidden=true}
+  root.querySelector('form').onsubmit=async e=>{
+    e.preventDefault()
+    const text=field.value
+    const data=await api('preview',{text})
+    if(field.value!==text) return
+    const n=data.changes.reduce((a,c)=>a+c.count,0)
+    result.innerHTML=`<h2>${n?`${n} edit${n===1?'':'s'} applied`:'No matching edits'}</h2>
+      ${previewResult(text,data)}
+      <label for="output">Your editable version</label>
+      <textarea id="output" rows="4" spellcheck="false" autocomplete="off">${esc(data.text)}</textarea>
+      <div class="actions"><button class="btn primary" id="copy">Copy draft</button>
+      <button data-go="compare" class="btn">Blind comparison</button></div>`
+    result.hidden=false
+    result.scrollIntoView({block:'nearest'})
+    result.querySelector('#copy').onclick=async()=>{
+      const output=result.querySelector('#output')
+      try{await navigator.clipboard.writeText(output.value);toast('Draft copied.')}
+      catch{output.select();toast('Text selected. Copy it using your keyboard.')}
+    }
+  }
+}
+
+async function decide(root,ctx,button){
+  const {api,state:s,refresh,toast,can}=ctx
+  const {id,choice:decision}=button.dataset
+  const op=can('review')?'review':'advise'
+  await api(op,{decision,id,revision:s.revision,candidate:s.candidate})
+  const next=await refresh()
+  if(!next) return
+  if(op==='advise'){toast('Recommendation saved. An approver decides.');return}
+  const test=demoText(next)
+  const newDraft=test && decision==='approve'?await api('preview',{text:test}):null
+  const target=document.querySelector('#try-new')
+  if(!target)return
+  const msg={approve:'Preference approved',defer:'Saved for later',reject:'Suggestion rejected'}
+  target.innerHTML=`<section class="box panel proof"><div class="row"><h2>${msg[decision]}</h2>
+    <span class="eyebrow">Revision ${next.revision}</span></div>
+    ${newDraft?`<p>Here’s the result on a different customer message.</p>${previewResult(test,newDraft)}`:''}
+    <div class="actions"><button class="btn primary" data-go="draft">Try a new draft</button>
+    ${next.canUndo&&decision==='approve'?'<button class="btn" id="undo-here">Undo last approval</button>':''}</div></section>`
+  const undo=target.querySelector('#undo-here')
+  if(undo)undo.onclick=()=>document.querySelector('#undo').click()
+  target.scrollIntoView({block:'nearest'})
+}
+export function render(root,ctx){
+  const {api,state:s,refresh,toast,can,go}=ctx
+  root.innerHTML=`<div class="desk">${s.route==='edit'?corrections(s):s.route==='review'?review(s,can):draft(s)}</div>`
+  if(s.route==='draft'){bindDraft(root,ctx);return}
+  const form=root.querySelector('#correction')
+  if(form)form.onsubmit=async e=>{
+    e.preventDefault()
+    const button=form.querySelector('[type=submit]')
+    button.disabled=true
+    try{
+      await api('correct',{before:form.querySelector('#before').value,after:form.querySelector('#after').value})
+      if(can('refresh')){
+        await api('refresh')
+        await go('review')
+      }else await refresh()
+      toast('Correction saved for this audience.')
+    }finally{button.disabled=false}
+  }
+  root.addEventListener('click',async e=>{
+    const button=e.target.closest('button')
+    if(!button || button.disabled || (!button.dataset.choice && !['sample','scan','undo'].includes(button.id)))return
+    button.disabled=true
+    try{
+      if(button.id==='sample'){
+        const [before,after]=exampleEdit(s)
+        form.querySelector('#before').value=before
+        form.querySelector('#after').value=after
+      }else if(button.id==='undo'){
+        await api('undo',{revision:s.revision})
+        await refresh()
+        scrollTo(0,0)
+        toast('Previous preferences restored. Check a fresh draft.')
+      }else if(button.id==='scan'){
+        await api('refresh')
+        await refresh()
+        toast('Review updated from saved corrections.')
+      }else await decide(root,ctx,button)
+    }catch(err){toast(err.message)}
+    finally{button.disabled=false}
+  })
+}

@@ -33,3 +33,14 @@ approved.json
 .key.json
 review.txt
 decision.json
+
+# Studio exports and local writing stores
+*.app/
+*-profile.json
+*-writing-guide.md
+*.jsonl
+!examples/edits.jsonl
+!examples/studio.jsonl
+deferred.json
+.workspace
+last-week

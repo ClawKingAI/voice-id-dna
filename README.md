@@ -8,7 +8,25 @@ Voice ID DNA builds a writing guide from your own posts, chapters, transcripts a
 
 Offline · 33 writing signals · Python 3.10+ · No API keys · You approve every rule
 
-[Try the demo](#try-the-demo) · [Study your writing](#study-your-writing) · [Review changes](docs/desk.md) · [Connect a writing assistant](skills/voice-id-dna/SKILL.md) · [See the evidence](#put-it-to-the-test)
+[Open the app](#open-the-app) · [Try the demo](#try-the-demo) · [Study your writing](#study-your-writing) · [Review changes](docs/desk.md) · [Connect a writing assistant](skills/voice-id-dna/SKILL.md) · [See the evidence](#put-it-to-the-test)
+
+## Open the app
+
+![The Voice ID DNA studio with a writing signature, four audiences and two proposed changes](media/studio.jpg)
+
+On a Mac, [download the source](https://github.com/ClawKingAI/voice-id-dna/archive/refs/heads/main.zip), unzip it and double-click `Open Voice ID DNA.command`. The launcher builds a local Mac app. The first build needs macOS 13+, Apple’s Command Line Tools and Python 3.10+. The app also uses Python when it runs. For other computers, run `python3 -B -m voiceid.server` and open the one-time local link. [Read the setup guide](docs/studio.md).
+
+Start in Demo. Open Weekly review, approve the shorter opening and see the result on a different message. Undo the decision to see what changes back.
+
+| In Studio | What you can do |
+| --- | --- |
+| My writing | Paste original pieces or drop plain text and Markdown files. See your guide, measurements and the passages behind them. |
+| Corrections | Save your draft and your edit. Review repeated changes and exceptions before approving any preference. |
+| Draft preview | Apply the approved wording to a fresh draft. Read the original and edited versions side by side. |
+| Team access | Give a trusted local reviewer a temporary code. Staff submit edits, editors recommend changes, and creators and executives can approve them. |
+| Blind comparison | Choose A, B, equally good or neither. Edit each version and record whether you would publish it before learning which is which. |
+
+Studio keeps both workspaces on this computer in unencrypted files. Every invited reviewer can read both workspaces. Shared folders, synced downloads and backups can expose copies. Check Privacy & storage before importing unpublished writing. Studio has no cloud account, remote collaboration or automatic publishing.
 
 ## What changes each week
 
