@@ -1,0 +1,180 @@
+{
+  "files": {
+    "CLAUDE.md": {
+      "sha256": "1927752b1b32ec385599aa3ddbabc173f97d5c73b03165526eac63a87ff4a9d5",
+      "kind": "markdown"
+    },
+    ".claude-plugin/plugin.json": {
+      "sha256": "a805eb870ebc64c12a3c854c832732cf579e6526bf111683c41eec89b4ab7e01",
+      "kind": "json"
+    },
+    ".claude-plugin/marketplace.json": {
+      "sha256": "5de04363765d275facb47ed5524aa29dee27c0a25f0a04056ab82f48620ca4a9",
+      "kind": "json"
+    },
+    ".claude/skills/voice-id-dna/SKILL.md": {
+      "sha256": "7aa124e5f210e6581527e37ad1d9bc73640b7d3e6d810747c163b8091839e880",
+      "kind": "text"
+    },
+    ".agents/skills/voice-id-dna/SKILL.md": {
+      "sha256": "7aa124e5f210e6581527e37ad1d9bc73640b7d3e6d810747c163b8091839e880",
+      "kind": "text"
+    },
+    ".codex-plugin/plugin.json": {
+      "sha256": "a805eb870ebc64c12a3c854c832732cf579e6526bf111683c41eec89b4ab7e01",
+      "kind": "json"
+    },
+    ".agents/plugins/marketplace.json": {
+      "sha256": "c271087f7f71a2ecf91f3de304399c68ee978ff7b1904d5eac28d542b1ffce74",
+      "kind": "json"
+    },
+    "adapters/codex/AGENTS.md": {
+      "sha256": "a1d981fde5a65d8e807a050e9b3724077822fe9ca0bc6cc6781946c87a6ef2d3",
+      "kind": "adapter"
+    },
+    ".cursor/rules/agent-ready.mdc": {
+      "sha256": "b72efc2c066f1d2de84b8fd6f2b32cd9dce75a7b7132172b0b4209754ec4787a",
+      "kind": "markdown"
+    },
+    ".cursor-plugin/plugin.json": {
+      "sha256": "a805eb870ebc64c12a3c854c832732cf579e6526bf111683c41eec89b4ab7e01",
+      "kind": "json"
+    },
+    "GEMINI.md": {
+      "sha256": "1927752b1b32ec385599aa3ddbabc173f97d5c73b03165526eac63a87ff4a9d5",
+      "kind": "markdown"
+    },
+    "gemini-extension.json": {
+      "sha256": "aa8c7e8e6a1dc79ed54d2a25ec038ff6c8a722aaa5437d6ff5995a0ec3afc180",
+      "kind": "json"
+    },
+    ".antigravity-plugin/plugin.json": {
+      "sha256": "9c04aa261df5afa78e968308433bfc7b0f572a5cf86bfa6407b183a8d53746b5",
+      "kind": "json"
+    },
+    "adapters/hermes/plugin/plugin.yaml": {
+      "sha256": "cef9fcf39a4b44c04ab1079a27f4194cb76e7b9cf05f86ce15954fcae1aa2204",
+      "kind": "adapter"
+    },
+    "adapters/hermes/plugin/__init__.py": {
+      "sha256": "ba4b2c0365da49edd61d88458056d2ded294e44e8b5599f442f5b88ecbd01ea6",
+      "kind": "adapter"
+    },
+    "adapters/openclaw/AGENTS.md": {
+      "sha256": "a1d981fde5a65d8e807a050e9b3724077822fe9ca0bc6cc6781946c87a6ef2d3",
+      "kind": "adapter"
+    },
+    "adapters/openclaw/IDENTITY.md": {
+      "sha256": "08648e19a7c66b6f79b4e4ea287dd449fe886337c870eaca74638b40c42bd5fd",
+      "kind": "adapter"
+    },
+    "opencode.json": {
+      "sha256": "62bdb3b0ea84a77c38c040ea9640024515d123069762394e0914fb160b06a5b6",
+      "kind": "json"
+    },
+    "plugin.json": {
+      "sha256": "28a812b623d61572efd543798952413c2451d73b0e5deae6417a59b8f02db154",
+      "kind": "json"
+    },
+    ".github/copilot-instructions.md": {
+      "sha256": "7ee4246396b04a4815bf71989c8aa341049ca4dcd3fa6afe20acc81235188f65",
+      "kind": "markdown"
+    },
+    ".windsurf/rules/agent-ready.md": {
+      "sha256": "b72efc2c066f1d2de84b8fd6f2b32cd9dce75a7b7132172b0b4209754ec4787a",
+      "kind": "markdown"
+    },
+    ".clinerules/agent-ready.md": {
+      "sha256": "7ee4246396b04a4815bf71989c8aa341049ca4dcd3fa6afe20acc81235188f65",
+      "kind": "markdown"
+    },
+    ".continue/rules/agent-ready.md": {
+      "sha256": "b72efc2c066f1d2de84b8fd6f2b32cd9dce75a7b7132172b0b4209754ec4787a",
+      "kind": "markdown"
+    },
+    ".roo/rules/agent-ready.md": {
+      "sha256": "b72efc2c066f1d2de84b8fd6f2b32cd9dce75a7b7132172b0b4209754ec4787a",
+      "kind": "markdown"
+    },
+    "CONVENTIONS.md": {
+      "sha256": "b8be326a96241fecc5fd99c875d52aa3ff7d932e7b645ca9ec701cf6b48fe697",
+      "kind": "markdown"
+    },
+    "adapters/zed/AGENTS.md": {
+      "sha256": "a1d981fde5a65d8e807a050e9b3724077822fe9ca0bc6cc6781946c87a6ef2d3",
+      "kind": "adapter"
+    },
+    "adapters/claude-code/CLAUDE.md": {
+      "sha256": "1927752b1b32ec385599aa3ddbabc173f97d5c73b03165526eac63a87ff4a9d5",
+      "kind": "adapter"
+    },
+    "adapters/claude-code/.claude-plugin/plugin.json": {
+      "sha256": "a805eb870ebc64c12a3c854c832732cf579e6526bf111683c41eec89b4ab7e01",
+      "kind": "adapter"
+    },
+    "adapters/claude-code/.claude-plugin/marketplace.json": {
+      "sha256": "5de04363765d275facb47ed5524aa29dee27c0a25f0a04056ab82f48620ca4a9",
+      "kind": "adapter"
+    },
+    "adapters/codex/.codex-plugin/plugin.json": {
+      "sha256": "a805eb870ebc64c12a3c854c832732cf579e6526bf111683c41eec89b4ab7e01",
+      "kind": "adapter"
+    },
+    "adapters/codex/.agents/plugins/marketplace.json": {
+      "sha256": "c271087f7f71a2ecf91f3de304399c68ee978ff7b1904d5eac28d542b1ffce74",
+      "kind": "adapter"
+    },
+    "adapters/cursor/.cursor/rules/agent-ready.mdc": {
+      "sha256": "96d7d7bb218fc217f1d7bcc948fa76d19821009fea83f44168677d1f5e6ddf11",
+      "kind": "adapter"
+    },
+    "adapters/cursor/.cursor-plugin/plugin.json": {
+      "sha256": "a805eb870ebc64c12a3c854c832732cf579e6526bf111683c41eec89b4ab7e01",
+      "kind": "adapter"
+    },
+    "adapters/gemini/GEMINI.md": {
+      "sha256": "1927752b1b32ec385599aa3ddbabc173f97d5c73b03165526eac63a87ff4a9d5",
+      "kind": "adapter"
+    },
+    "adapters/gemini-extensions/gemini-extension.json": {
+      "sha256": "aa8c7e8e6a1dc79ed54d2a25ec038ff6c8a722aaa5437d6ff5995a0ec3afc180",
+      "kind": "adapter"
+    },
+    "adapters/antigravity/.antigravity-plugin/plugin.json": {
+      "sha256": "9c04aa261df5afa78e968308433bfc7b0f572a5cf86bfa6407b183a8d53746b5",
+      "kind": "adapter"
+    },
+    "adapters/opencode/opencode.json": {
+      "sha256": "62bdb3b0ea84a77c38c040ea9640024515d123069762394e0914fb160b06a5b6",
+      "kind": "adapter"
+    },
+    "adapters/agents/plugin.json": {
+      "sha256": "28a812b623d61572efd543798952413c2451d73b0e5deae6417a59b8f02db154",
+      "kind": "adapter"
+    },
+    "adapters/github-copilot/.github/copilot-instructions.md": {
+      "sha256": "7ee4246396b04a4815bf71989c8aa341049ca4dcd3fa6afe20acc81235188f65",
+      "kind": "adapter"
+    },
+    "adapters/windsurf/.windsurf/rules/agent-ready.md": {
+      "sha256": "06c3825fef614941d47a55ca3e33e179277dc1e4ed2f37da562cc5ad8e65a82d",
+      "kind": "adapter"
+    },
+    "adapters/cline/.clinerules/agent-ready.md": {
+      "sha256": "7ee4246396b04a4815bf71989c8aa341049ca4dcd3fa6afe20acc81235188f65",
+      "kind": "adapter"
+    },
+    "adapters/continue/.continue/rules/agent-ready.md": {
+      "sha256": "a14d4ba3ab9d96948b620f4e28a35471d942c22868bd736e5c9aa09109aafef6",
+      "kind": "adapter"
+    },
+    "adapters/roo/.roo/rules/agent-ready.md": {
+      "sha256": "b72efc2c066f1d2de84b8fd6f2b32cd9dce75a7b7132172b0b4209754ec4787a",
+      "kind": "adapter"
+    },
+    "adapters/aider/CONVENTIONS.md": {
+      "sha256": "b8be326a96241fecc5fd99c875d52aa3ff7d932e7b645ca9ec701cf6b48fe697",
+      "kind": "adapter"
+    }
+  }
+}
