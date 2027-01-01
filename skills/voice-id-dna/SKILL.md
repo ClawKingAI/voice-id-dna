@@ -26,15 +26,15 @@ Check the imported registers, exclusions and training counts. Folder and record 
 ## Create the brief and write
 
 For a stack job, follow STACK-CONTRACT.md from the trusted assignment.
-Audience ID DNA Pro selects the reader. Brand ID DNA (brand-id-dna)
-supplies brand-brief.md. Check its client, offer, goal, audience and
+Audience ID DNA Pro selects the reader. Messaging DNA (messaging-dna)
+supplies message-brief.md. Check its client, offer, goal, audience and
 messaging versions, intended role, channel and register before writing.
 Apply the contract's blocking fact rule and hold any unsupported claim.
 Return a missing or conflicting decision to its owner. Preserve the
 message, action, qualifications, channel rules and locked wording.
 Use the matching writing guide for sentence style.
 
-For native checks, derive the factual brief from the accepted brand brief.
+For native checks, derive the factual brief from the accepted message brief.
 Put approved facts and qualifications in facts. Use required only for
 mandatory literal text, forbidden for literal exclusions and
 protected_quotes for authorized exact passages. Use review_first_person

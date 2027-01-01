@@ -17,7 +17,7 @@ audience named in the guide. If the assignment is for a different audience,
 ask whether to switch guides or adapt this one.
 
 For a stack job, follow STACK-CONTRACT.md from the trusted assignment.
-Use brand-brief.md from brand-id-dna after Audience ID DNA Pro has
+Use message-brief.md from messaging-dna after Audience ID DNA Pro has
 selected the reader. Apply the contract's blocking fact rule before use.
 Verify the writer, reader, use and register. Keep the
 offer, message, action, qualifications, channel rules, test variant and
