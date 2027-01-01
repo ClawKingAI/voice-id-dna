@@ -84,3 +84,7 @@ From the project folder, run `macos/build.sh` to compile, locally sign and check
 ```
 
 The check uses a temporary home, starts the bundled server, checks the page and assets, signs in, verifies four example audiences and stops the server. It does not exercise the native window, file picker or save dialogs.
+
+## Drafts written for David Morgan
+
+A Studio preview or saved Studio version is unverified until it is compared with the facts David supplied. Apply "David's fact rule on every path" in the [skill](../skills/voice-id-dna/SKILL.md): a missing requested fact is written as [BLANK: ask David: <what is needed>] and asked of him, the affected piece is not finished, David's own text and protected quotations stay unchanged, and every check is rerun after an edit.
