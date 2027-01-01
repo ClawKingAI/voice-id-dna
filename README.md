@@ -366,7 +366,7 @@ Compatibility below means the repository ships the file format documented by tha
 
 - Commercial services: [BLANK: ask David: does Voice ID DNA offer commercial services, and if so what are they?]
 - Pro version: [BLANK: ask David: is there a Voice ID DNA Pro version, and what does it include?]
-- Pricing: [BLANK: ask David: what approved prices apply to Voice ID DNA, if any?]
+- Pricing: Free
 - Contact: [BLANK: ask David: what approved contact should this repository list?]
 
 The writing tools in this repository run locally, without paid services.
