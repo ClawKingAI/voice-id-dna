@@ -1,3 +1,51 @@
+<p align="center">
+  <img src="docs/showcase/banner.png" width="100%" alt="voice-id-dna · Teach an assistant how you write.">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Repository-Public-455564?style=flat-square" alt="Repository · Public">
+  <img src="https://img.shields.io/badge/Files-Python-0969da?style=flat-square" alt="Files · Python">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ClawKingAI/voice-id-dna">⭐ Star this repo</a>
+  &nbsp; · &nbsp; <a href="https://davidmorgan.pro/">Built by David Morgan</a>
+  &nbsp; · &nbsp; <a href="https://davidmorgan.pro/blog">Blog</a>
+</p>
+
+<p align="center">
+  <img src="media/writing-signature.gif" width="800" alt="Writing signature demonstration">
+  <br><sub>Writing signature demonstration</sub>
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=py,js,html" height="38" alt="Python, JavaScript, HTML">
+</p>
+
+## Table of contents
+
+[How it works](#how-it-works) · [Commercial Services](#commercial-services) · [Getting Started](#getting-started) · [Harness compatibility](#harness-compatibility) · [Project guide](#project-guide) · [More from David Morgan](#more-from-david-morgan)
+
+## How it works
+
+A set of writing samples becomes a reusable voice profile. Compare a new draft with the originals, then use your corrections to refine the next one.
+
+## Commercial Services
+
+[Contact David Morgan](https://davidmorgan.pro/card) about writing profiles and editorial systems.
+
+## Getting Started
+
+Open [Start here](START-HERE.md). Choose a few pieces you wrote for a similar audience and keep a separate sample for comparison.
+
+## Harness compatibility
+
+The project guide describes using a writing profile in an agent environment. Keep source samples local unless sharing is authorized.
+
+For Claude Code, Codex, Cursor, Gemini/Antigravity, Hermes or OpenClaw, start with the relevant instructions below or supply this README as context. Only use tools and files approved for that environment. A guide alone does not establish a tested integration.
+
+## Project guide
+
 # Voice ID DNA
 
 Give your AI agent a few things you wrote. It builds a reusable writing skill from your examples and uses it to draft something new in your voice.
@@ -148,3 +196,26 @@ The fictional studio set reserves 8 of 40 pieces. All eight came closest to thei
 To test whether the guidance helps, compare two drafts against the same facts. The [blind comparison tool](docs/blind-test.md) hides which is which until the writer records a choice or a tie. Track the edits needed, time to finish, factual errors and the writer’s own reasons.
 
 [Read the method](docs/method.md) · [Run a blind comparison](docs/blind-test.md) · [Privacy and testing](CONTRIBUTING.md)
+
+
+## More from David Morgan
+
+<p align="center">
+  <a href="https://davidmorgan.pro/">Website</a> &nbsp; · &nbsp;
+  <a href="https://davidmorgan.pro/blog">Blog</a> &nbsp; · &nbsp;
+  <a href="https://davidmorgan.pro/card">Digital card</a>
+</p>
+
+<p align="center">
+  <a href="https://x.com/davidmorgan_pro"><img src="https://cdn.simpleicons.org/x/828a95" width="25" height="25" alt="X"></a> &nbsp;
+  <a href="https://www.instagram.com/david_morgan_pro"><img src="https://cdn.simpleicons.org/instagram/E4405F" width="25" height="25" alt="Instagram"></a> &nbsp;
+  <a href="https://www.linkedin.com/in/david-morgan-05a66b206/"><img src="https://skillicons.dev/icons?i=linkedin" width="25" height="25" alt="LinkedIn"></a> &nbsp;
+  <a href="https://www.tiktok.com/@david.morgan.pro"><img src="https://cdn.simpleicons.org/tiktok/828a95" width="25" height="25" alt="TikTok"></a> &nbsp;
+  <a href="https://www.youtube.com/@davidmorgan2821"><img src="https://cdn.simpleicons.org/youtube/FF0033" width="25" height="25" alt="YouTube"></a> &nbsp;
+  <a href="https://www.facebook.com/david.mo.554585"><img src="https://cdn.simpleicons.org/facebook/1877F2" width="25" height="25" alt="Facebook"></a> &nbsp;
+  <a href="https://github.com/ClawKingAI"><img src="https://cdn.simpleicons.org/github/828a95" width="25" height="25" alt="GitHub"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ClawKingAI/voice-id-dna">⭐ Star this repo</a>
+</p>
