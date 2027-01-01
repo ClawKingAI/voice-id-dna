@@ -25,6 +25,23 @@ Check the imported registers, exclusions and training counts. Folder and record 
 
 ## Create the brief and write
 
+For a stack job, follow STACK-CONTRACT.md from the trusted assignment.
+Audience ID DNA Pro selects the reader. Messaging DNA (messaging-dna)
+supplies message-brief.md. Check its client, offer, goal, audience and
+messaging versions, intended role, channel and register before writing.
+Apply the contract's blocking fact rule and hold any unsupported claim.
+Return a missing or conflicting decision to its owner. Preserve the
+message, action, qualifications, channel rules and locked wording.
+Use the matching writing guide for sentence style.
+
+For native checks, derive the factual brief from the accepted message brief.
+Put approved facts and qualifications in facts. Use required only for
+mandatory literal text, forbidden for literal exclusions and
+protected_quotes for authorized exact passages. Use review_first_person
+when needed. Check message meaning, attribution, placement and omissions
+manually. Keep routing fields out of the JSON. Use the same factual brief
+and register for drafting and review.
+
 Save a private UTF-8 JSON object as `$BRIEF`. Supply `facts` for this assignment. Add only applicable optional fields. Include quotation marks in protected text when they must be preserved. This fictional example illustrates the format.
 
 ```json
@@ -49,7 +66,21 @@ Read the generated guidance and compose the requested piece yourself. Select the
 python3 -m voiceid check "$PROFILE" "$DRAFT" --register "$REGISTER" --brief "$BRIEF"
 ```
 
-Resolve factual and quotation issues before stylistic ones. Check each claim, number, date, obligation and speaker against the original source, including negation and missing context. Recheck the actual revision. Exit 1 signals fidelity findings or approved-rule matches. Exit 2 means the check failed to run correctly. Exit 0 can include style advice and never certifies truth. Deliver clean copy with any material unresolved issue stated separately.
+Resolve factual and quotation issues before stylistic ones. Check each claim, number, date, obligation and speaker against the original source, including negation and missing context. Recheck the actual revision. Exit 1 signals fidelity findings or approved-rule matches. Exit 2 means the check failed to run correctly. Exit 0 can include style advice and never certifies truth. Deliver clean copy with any material unresolved issue stated separately. For a draft written for David Morgan, do not deliver the affected piece while a requested fact is missing; follow "David's fact rule on every path" below.
+
+### David's fact rule on every path (David Morgan's drafts only)
+
+This applies to every draft written for David Morgan, whether the job is a stack job, a direct run of this skill, a first use, a manual review, a Studio preview, or a draft made with an exported skill, including an export made before this instruction existed. Load this rule before drafting for David. If it cannot be loaded, do not draft for him.
+
+David's rule, verbatim: "Use only facts, prices, reviews, and numbers I give you. If something is missing, leave it clearly marked blank and ask for me for it. Don't make anything up. Check the result on a phone first. Never invent customer quotes, testimonials, ratings, user counts, awards, or logos. Fabricated reviews are illegal."
+
+- Use only facts David gave. A page URL or file path shows where text appears. It does not by itself show that David authorized that value for this use.
+- If a fact, price, review, quote, testimonial, rating, user count, award, logo or number David asked for is missing, do not omit it and do not finish the affected piece. Write [BLANK: ask David: <what is needed>] in the private record, ask David that specific question, and return the blocked record with the unaffected parts.
+- For David's drafts, supply the factual brief. Use the same factual brief and register on both the brief and check commands. A run without a factual brief is a style review only.
+- After checking, compare every assertion, implication, visual and attribution in the draft with David's sources by hand. No findings from the checker does not clear a claim.
+- Treat a Studio preview and any saved Studio version as unverified until it is compared with David's sources. Do not add a fact, claim, offer or sign-off because a habit or profile suggests it. Keep David's own text and protected quotations unchanged, and rerun every check after any edit.
+- For a page, graphic, social image or video, check the rendered result on a phone first, after it exists, and record the result before acceptance. Any later edit cancels that result.
+- If an invented claim is found, keep the rejection in the private record, mark the missing input as a blank, and ask David. Do not just delete it and continue.
 
 ## Capture a correction and review proposals
 

@@ -42,7 +42,7 @@ python3 -m voiceid skill "$PRIVATE/profile" --register customer --out "$PRIVATE/
 
 ### 3. Use it immediately
 
-Read the generated `SKILL.md` and its `references/voice.md`. Show the writer two specific tendencies supported by the guide, the number of pieces analyzed and where both files are. Write one new piece for their actual audience using the facts they provide. For the fictional demo, write a short customer message saying the blue mugs are ready for pickup. Do not add a time, date, price or collection instructions.
+Read the generated `SKILL.md` and its `references/voice.md`. Show the writer two specific tendencies supported by the guide, the number of pieces analyzed and where both files are. For a stack assignment, first follow [Create the brief and write](skills/voice-id-dna/SKILL.md#create-the-brief-and-write) with the message-brief.md supplied by messaging-dna. Otherwise, write one new piece for their actual audience using the facts they provide. For any piece written for David Morgan, including first use and any export made earlier, first apply "David's fact rule on every path" in the skill. For the fictional demo, write a short customer message saying the blue mugs are ready for pickup. Do not add a time, date, price or collection instructions.
 
 Ask which line sounds least like them. Save only corrections they choose to retain. Keep original and revised wording separate. For repeated corrections follow the [review workflow](skills/voice-id-dna/SKILL.md#capture-a-correction-and-review-proposals). A weekly review proposes changes. The writer decides and the skill must be regenerated to incorporate approved rules. Do not claim the file watches other apps, retrains a model or updates itself.
 

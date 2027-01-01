@@ -215,6 +215,9 @@ def prompt_block(brief: dict) -> str:
         "These exact spans take precedence over all learned editing preferences. "
         "Apply those preferences only outside the protected text. "
         "Avoid forbidden text. Never borrow a personal experience from a style example. "
-        "If a detail is missing, omit it or ask the writer.\n"
+        "If a detail is missing, omit it or ask the writer. "
+        "For a draft written for David Morgan, do not omit a missing requested fact: "
+        "write [BLANK: ask David: <what is needed>] in the private record, ask him, "
+        "and return the blocked record without finishing the affected piece.\n"
         f"{escaped}\nEnd of private brief."
     )
